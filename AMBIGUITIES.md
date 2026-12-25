@@ -45,6 +45,8 @@ The brief talks about ledger balance, holds, and available funds. It does not sa
 
 This ledger stores ledger and hold. Available is calculated as ledger minus hold. An approved hold reduces available, not ledger.
 
+Hold balances are rebuilt from hold status rows. The YAML hold column is loaded and checked, but it is not used to reconstruct holds. A declined AUTH still writes an AUTH ledger row with hold direction `1`, so summing YAML hold directions would count a declined authorization as a hold.
+
 ## Money storage
 
 Two common approaches:
