@@ -35,4 +35,14 @@ This is an in-memory ledger core. It is not a bank platform.
 
 ## Production gaps for a licensed bank
 
-A UAE-licensed bank would still need durable storage, idempotent client retries that return the first result, value-date cut-off controls, regulatory reporting, and operational reversal approval. Those are outside this assignment.
+A UAE-licensed bank would still need more than this in-memory core.
+
+- Durable append-only storage. Ledger rows, hold status rows, and accepted event ids must survive a restart. This process keeps them in memory only.
+- Idempotent client retries that return the first accepted result. This core rejects a duplicate id and posts nothing. A payment retry usually needs the original outcome.
+- Value-date and booked-day cut-off controls on the UAE business calendar, including weekends and public holidays. This assignment uses Day 1 to Day 6 only.
+- Currency controls for AED and BHD at their own scales, with HALF_UP rounding that can be reconciled to the fils and the third BHD decimal.
+- Regulatory reporting and an audit export of every ledger row, hold row, fee, and interest credit. This core prints a six-day report and keeps no export file.
+- Operational approval for reversals, force release, and any force-post of an unknown settlement. Force release already asks for an approver and a reason. A licensed bank would also keep maker-checker and a durable approval record.
+- End-of-day controls that reconcile fees and interest before the books close. This core assesses fees each evening and posts one interest credit on Day 6, with no separate control total.
+
+Those items are outside this assignment.

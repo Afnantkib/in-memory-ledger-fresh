@@ -146,3 +146,7 @@ Merged `feature/replay-once` to main. Started `feature/fee-value-date-docs`. AMB
 ## 2026-12-25 21:17
 
 Merged `feature/fee-value-date-docs` to main. Started `feature/hide-ledger-repositories`. `LedgerService` no longer returns the live ledger or hold repositories. Callers read copies through `ledgerEntries()` and `holdEntries()`. Clearing a returned list does not change stored rows. Passing tests: 61 run, 0 failures. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.
+
+## 2026-12-25 21:17
+
+Merged `feature/hide-ledger-repositories` to main. Started `feature/submission-docs`. WORKLOG now records the earlier merges of `feature/review-followup` and `feature/duplicate-event-id`. Architecture now lists the UAE production gaps: durable storage, retries that return the first result, value-date cut-off, AED and BHD controls, audit export, operational approval, and end-of-day reconciliation. The SnakeYAML comment in `ProjectSetupTest` now says the file is loaded at startup. Passing tests: 61 run, 0 failures. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.

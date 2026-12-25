@@ -16,7 +16,7 @@ class ProjectSetupTest {
 
     @Test
     void snakeYamlIsOnTheClasspath() {
-        // movement-codes.yml will be loaded with SnakeYAML, so the dependency must resolve now.
+        // movement-codes.yml is loaded with SnakeYAML at startup, so the dependency must resolve.
         Yaml yaml = new Yaml();
         assertNotNull(yaml);
     }
