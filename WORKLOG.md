@@ -86,3 +86,7 @@ Merged `feature/thread-safety` to main. Started `feature/known-limitation`. `Kno
 ## 2026-12-25 19:35
 
 Merged `feature/known-limitation` to main. Started `feature/docs`. README now has the expected replay numbers and the idempotency rules. Architecture and numbers say ledger and hold are stored, and available is ledger minus hold. Ambiguities record that same choice.
+
+## 2026-12-25 19:39
+
+Merged `feature/docs` to main. Started `feature/review-fixes`. Added tests for reversing a failed E6, reversing declined Auth-B, a reversal amount mismatch, reversing E10, retrying a failed event id, a second interest post, an out-of-window event, Day 3 hold still visible after later settlement, and Day 6 fees plus interest totals `0.93` and `0.008`. Passing tests: 53 run, 0 failures. `KnownLimitationTest` still fails on purpose.
