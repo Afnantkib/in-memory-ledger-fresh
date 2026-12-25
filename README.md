@@ -73,7 +73,7 @@ Other repeats:
 ## Documents
 
 - `NUMBERS.md` — every constant, and why that value was chosen
-- `ARCHITECTURE.md` — what this core does, what it does not do, scale, value dates, authorization endings, and the cuts made to stay in scope
+- `ARCHITECTURE.md` — what this core does, what it does not do, enums, YAML movement directions, scale, value dates, authorization endings, and the cuts made to stay in scope
 - `WORKLOG.md` — real timestamps from the build
 - `AMBIGUITIES.md` — places where the statement could be read in more than one way
 - `REJECTED.md` — acceptance criteria and approaches that were refused, and why

@@ -154,3 +154,7 @@ Merged `feature/hide-ledger-repositories` to main. Started `feature/submission-d
 ## 2026-12-25 21:22
 
 Merged `feature/submission-docs` to main. Started `feature/architecture-defense`. `ARCHITECTURE.md` now answers append-only at scale, value-dated entries in a UAE-licensed bank, every authorization ending other than settlement, and the cuts made to stay in scope. Passing tests: 61 run, 0 failures. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.
+
+## 2026-12-25 21:31
+
+Started `feature/architecture-enums-yaml`. Architecture now records the enums and `movement-codes.yml`. Currency is `AED` or `BHD`. Movement names live in code. Directions live in YAML and must be `-1`, `0`, or `1`. Hold balances still come from hold status rows, not from the YAML hold column. The architecture PDF is updated with the same points.
