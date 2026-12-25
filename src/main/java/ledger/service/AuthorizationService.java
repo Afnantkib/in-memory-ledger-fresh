@@ -87,10 +87,18 @@ public final class AuthorizationService {
         }
 
         // Check hold status and settle inside the same lock.
-        holds.append(new HoldRecord(
-                authorizationId, accountId, latest.amount(), HoldStatus.SETTLED, "settled", bookedDay));
-        ledgerService.post(eventId, accountId, MovementCode.HOLD_RELEASE, latest.amount(), bookedDay, valueDate);
-        ledgerService.post(eventId, accountId, MovementCode.SETTLE, settleAmount, bookedDay, valueDate);
+        // Two rows share this event id, so open it before the first post.
+        ledgerService.startEvent(eventId);
+        try {
+            holds.append(new HoldRecord(
+                    authorizationId, accountId, latest.amount(), HoldStatus.SETTLED, "settled", bookedDay));
+            ledgerService.post(eventId, accountId, MovementCode.HOLD_RELEASE, latest.amount(), bookedDay, valueDate);
+            ledgerService.post(eventId, accountId, MovementCode.SETTLE, settleAmount, bookedDay, valueDate);
+            ledgerService.finishEvent(eventId);
+        } catch (RuntimeException ex) {
+            ledgerService.abandonEvent(eventId);
+            throw ex;
+        }
     }
 
     private void expireHoldsUnlocked(int today) {

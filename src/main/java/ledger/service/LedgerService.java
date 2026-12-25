@@ -29,6 +29,8 @@ public final class LedgerService {
     private final Set<String> seenEventIds = new HashSet<>();
     private final ReentrantLock lock = new ReentrantLock();
     private int nextEntryNumber = 1;
+    private String openEventId;
+    private int openEventDepth;
 
     /**
      * One lock for every read or write of ledger state.
@@ -70,6 +72,59 @@ public final class LedgerService {
      */
     public boolean rememberEvent(String eventId) {
         return withLock(() -> seenEventIds.add(eventId));
+    }
+
+    /**
+     * Settlement writes two rows, and E10 writes three, for one event id.
+     * Open the id first so those rows are not treated as duplicates of each other.
+     */
+    public void startEvent(String eventId) {
+        withLock(() -> startEventUnlocked(eventId));
+    }
+
+    public void finishEvent(String eventId) {
+        withLock(() -> finishEventUnlocked(eventId));
+    }
+
+    public void abandonEvent(String eventId) {
+        withLock(() -> abandonEventUnlocked(eventId));
+    }
+
+    private void startEventUnlocked(String eventId) {
+        rejectDuplicateUnlocked(eventId);
+        if (openEventId == null) {
+            openEventId = eventId;
+        } else if (!openEventId.equals(eventId)) {
+            throw new IllegalStateException("Event " + openEventId + " is still open");
+        }
+        openEventDepth++;
+    }
+
+    private void finishEventUnlocked(String eventId) {
+        if (openEventDepth == 0 || !eventId.equals(openEventId)) {
+            throw new IllegalStateException("Event " + eventId + " is not open");
+        }
+        openEventDepth--;
+        if (openEventDepth == 0) {
+            seenEventIds.add(eventId);
+            openEventId = null;
+        }
+    }
+
+    private void abandonEventUnlocked(String eventId) {
+        if (openEventDepth == 0 || !eventId.equals(openEventId)) {
+            return;
+        }
+        openEventDepth--;
+        if (openEventDepth == 0) {
+            openEventId = null;
+        }
+    }
+
+    private void rejectDuplicateUnlocked(String eventId) {
+        if (seenEventIds.contains(eventId)) {
+            throw new IllegalArgumentException("Duplicate event id " + eventId + ", nothing posted");
+        }
     }
 
     public Account requireAccount(String accountId) {
@@ -114,6 +169,7 @@ public final class LedgerService {
             Money amount,
             int bookedDay,
             int valueDate) {
+        rejectDuplicateUnlocked(eventId);
         Account account = requireAccountUnlocked(accountId);
         validateAmountUnlocked(account, amount);
         LedgerEntry entry = new LedgerEntry(
@@ -126,6 +182,10 @@ public final class LedgerService {
                 valueDate);
         nextEntryNumber++;
         ledger.append(entry);
+        // A direct post is one complete event. An open event waits for finishEvent.
+        if (!eventId.equals(openEventId)) {
+            seenEventIds.add(eventId);
+        }
         return entry;
     }
 

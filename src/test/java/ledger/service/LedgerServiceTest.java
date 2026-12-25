@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LedgerServiceTest {
@@ -53,10 +53,11 @@ class LedgerServiceTest {
 
     @Test
     void duplicateEventIdIsRejectedAndPostsNothing() {
-        assertTrue(service.rememberEvent("E1"));
         service.post("E1", "ACC-001", MovementCode.CREDIT, Money.of(Currency.AED, "1200.00"), 1, 1);
 
-        assertFalse(service.rememberEvent("E1"));
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
+                service.post("E1", "ACC-001", MovementCode.CREDIT, Money.of(Currency.AED, "1.00"), 1, 1));
+        assertTrue(error.getMessage().contains("Duplicate event id"));
         assertEquals(1, ledger.all().size());
         assertEquals("1200.00", service.ledgerBalance("ACC-001", 1).toPlainString());
     }

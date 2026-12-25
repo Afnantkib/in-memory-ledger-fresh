@@ -6,6 +6,7 @@ This is an in-memory ledger core. It is not a bank platform.
 
 - Accounts, events, ledger entries, and hold status rows live in memory.
 - Entries and hold rows are append-only. Old rows are never updated or deleted.
+- `LedgerService.post` rejects a duplicate event id. Settlement and E10 may write more than one row for one id.
 - Balances are calculated from entries and holds. Nothing stores a running balance.
 - Ledger and hold are the stored amounts. Available is ledger minus hold.
 - Ledger balance uses value date. Processing order uses booked day, then input order inside that day.

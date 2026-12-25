@@ -99,11 +99,14 @@ public final class ReplayEngine {
             if (event.amount() != null) {
                 ledgerService.validateAmount(account, event.amount());
             }
+            // Settlement and E10 post more than one row for the same id.
+            ledgerService.startEvent(event.id());
             apply(event);
             // Remember the id only after a successful post, so a failed first try can be retried.
             acceptedEvents.put(event.id(), event);
-            ledgerService.rememberEvent(event.id());
+            ledgerService.finishEvent(event.id());
         } catch (RuntimeException ex) {
+            ledgerService.abandonEvent(event.id());
             errors.add(event.id() + ": " + ex.getMessage());
         }
     }
