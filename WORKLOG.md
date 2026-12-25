@@ -78,3 +78,7 @@ Merged `feature/replay` to main. Started `feature/hold-lifecycle`. A hold expire
 ## 2026-12-25 19:26
 
 Merged `feature/hold-lifecycle` to main. Started `feature/thread-safety`. One `ReentrantLock` covers authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Check available then place hold, and check hold status then settle or cancel, each happen inside that lock. Replay stays single-threaded. 100 auths of 10 against 100 approve exactly 10. The same event id from 20 threads posts once. Settle and cancel race: exactly one wins. Tests: 44 run, 0 failures.
+
+## 2026-12-25 19:29
+
+Merged `feature/thread-safety` to main. Started `feature/known-limitation`. `KnownLimitationTest` expects that after E9 the three fees caused by E7 are refunded and Day 6 closes at `465.00`. It fails on purpose: fees stay, fee count is 3, Day 6 closes at `390.93`. The other 44 tests pass.
