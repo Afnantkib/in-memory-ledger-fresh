@@ -62,3 +62,7 @@ Updated `README.md` and `ARCHITECTURE.md` so they say currency is the enum `AED`
 ## 2026-12-25 19:17
 
 Merged `feature/ledger-core` to main. Started `feature/authorization`. An approved hold reduces available, not ledger. Available is ledger minus hold. Auth is approved only if available stays at or above zero. Settlement releases the whole hold and posts the settled amount. Unknown settlement Auth-Z posts nothing. Hold expiry, cancel, and force release stay for a later branch. Tests: 24 run, 0 failures.
+
+## 2026-12-25 19:18
+
+Merged `feature/authorization` to main. Started `feature/end-of-day`. AED overdraft fee is `25.00`, once per account per day, when that day's closing ledger is negative. Each evening looks back from Day 1 through today. There is no BHD fee. Fees are not refunded after a later credit. Interest is `0.04%` per day on a positive closing, rounded each day, then summed. One credit is posted on Day 6. Tests: 29 run, 0 failures.
