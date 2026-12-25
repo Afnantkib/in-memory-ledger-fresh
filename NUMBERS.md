@@ -22,6 +22,7 @@ These are the numbers this ledger will use. Half of a required value is not used
 | Hold expiry | 7 days after approval | Given constant. The 6-day replay never reaches it. |
 | Hold expiry day | Approval day + 7 | Auth-A on Day 2 expires on Day 9. Day 8 would be only 6 days later. |
 | Auth approval | Available stays >= 0 | The brief allows a hold only if available does not go below zero. |
+| Available | Ledger minus hold | Available is calculated. It is not a third stored balance. |
 | Movement directions | -1, 0, or 1 | YAML may only use these three values. Any other number stops startup. |
 | Concurrency case 1 | Balance 100, 100 threads, 10 each | Given test. Exactly 10 holds can fit. |
 | Concurrency case 2 | Same event id, 20 threads | Given test. The event must post once. |
