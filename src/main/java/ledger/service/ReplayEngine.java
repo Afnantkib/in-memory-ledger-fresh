@@ -201,19 +201,19 @@ public final class ReplayEngine {
 
     private DayReport snapshot(int day) {
         DayReport report = new DayReport(day);
-        report.errors().addAll(errors);
-        report.fees().addAll(feesByDay.getOrDefault(day, List.of()));
-        report.feesStillPosted().addAll(feesStillPosted(day));
+        report.errors.addAll(errors);
+        report.fees.addAll(feesByDay.getOrDefault(day, List.of()));
+        report.feesStillPosted.addAll(feesStillPosted(day));
         for (Account account : accounts.all()) {
             AccountDay view = new AccountDay();
             view.accountId = account.id();
             view.closingLedger = ledgerService.ledgerBalance(account.id(), day);
             view.holds = ledgerService.holdBalance(account.id(), day);
             view.available = ledgerService.availableBalance(account.id(), day);
-            report.accounts().add(view);
+            report.accounts.add(view);
         }
         for (HoldRecord hold : ledgerService.holdStatusAsOf(day).values()) {
-            report.authorizations().add(hold.authorizationId() + " " + hold.status() + " (" + hold.reason() + ")");
+            report.authorizations.add(hold.authorizationId() + " " + hold.status() + " (" + hold.reason() + ")");
         }
         return report;
     }
@@ -235,23 +235,23 @@ public final class ReplayEngine {
         }
 
         public List<AccountDay> accounts() {
-            return accounts;
+            return new ArrayList<>(accounts);
         }
 
         public List<String> fees() {
-            return fees;
+            return new ArrayList<>(fees);
         }
 
         public List<String> feesStillPosted() {
-            return feesStillPosted;
+            return new ArrayList<>(feesStillPosted);
         }
 
         public List<String> authorizations() {
-            return authorizations;
+            return new ArrayList<>(authorizations);
         }
 
         public List<String> errors() {
-            return errors;
+            return new ArrayList<>(errors);
         }
     }
 
@@ -280,7 +280,7 @@ public final class ReplayEngine {
 
     private List<String> feesStillPosted(int day) {
         List<String> posted = new ArrayList<>();
-        for (var entry : ledger.all()) {
+        for (var entry : ledgerService.ledgerEntries()) {
             if (entry.movementCode() == MovementCode.FEE && entry.valueDate() <= day) {
                 posted.add(entry.accountId() + " fee " + entry.amount().toPlainString()
                         + " value date Day " + entry.valueDate());

@@ -121,6 +121,22 @@ class ReviewFixesTest {
     }
 
     @Test
+    void reportCopiesCannotChangeEngineState() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.replay(ReplayEngine.officialStream());
+
+        engine.reports().get(4).fees().clear();
+        engine.reports().clear();
+        engine.errors().clear();
+
+        assertEquals(3, engine.reports().get(4).fees().size());
+        assertEquals(6, engine.reports().size());
+        assertTrue(engine.errors().stream().anyMatch(error -> error.startsWith("E6:")));
+        assertEquals("390.93", closing(engine, 6, "ACC-001"));
+        assertEquals("10.008", closing(engine, 6, "ACC-002"));
+    }
+
+    @Test
     void day6StillShowsTheThreeFees() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());
