@@ -55,6 +55,20 @@ class ReplayExpectedResultsTest {
     }
 
     @Test
+    void authBIsDeclinedBeforeDay5Fees() {
+        ReplayEngine engine = new ReplayEngine();
+        for (Event event : ReplayEngine.officialStream()) {
+            if (event.bookedDay() <= 5) {
+                engine.process(event);
+            }
+        }
+
+        assertEquals(HoldStatus.DECLINED, engine.latestHold("Auth-B").status());
+        assertEquals("-155.00", engine.ledgerService().ledgerBalance("ACC-001", 5).toPlainString());
+        assertEquals("-155.00", engine.ledgerService().availableBalance("ACC-001", 5).toPlainString());
+    }
+
+    @Test
     void feesAreValueDatedDays2_4_5() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());

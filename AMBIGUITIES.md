@@ -21,7 +21,7 @@ Daily reports show each day as known that evening. Interest uses the value-dated
 
 ## Auth-B
 
-The brief says Auth-B is never settled in the window. It does not say whether Auth-B is approved. After E7, Day 5 available is negative, so Auth-B is declined.
+The brief says Auth-B is never settled in the window. It does not say whether Auth-B is approved. After E7, Day 5 available is negative, so Auth-B is declined. Auth-B is judged before that evening's fees. The decline does not depend on the fees.
 
 ## Unknown settlement
 

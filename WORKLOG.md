@@ -118,3 +118,7 @@ README and architecture now say the lock covers end of day and public balance re
 ## 2026-12-25 20:44
 
 Docs now say holds are reconstructed from hold status rows, not from the YAML hold column. A declined AUTH still posts an AUTH row, so summing YAML hold directions would count it as a hold. Official Day 5 still shows Auth-B declined and holds `0.00`. Passing tests: 57 run, 0 failures.
+
+## 2026-12-25 20:45
+
+Auth-B is judged after E7 and before Day 5 fees. Before those fees, Day 5 ledger and available are `-155.00`, so Auth-B is already declined. After fees, Day 5 still prints `-230.00`. Passing tests: 58 run, 0 failures.

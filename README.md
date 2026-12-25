@@ -38,6 +38,7 @@ The report prints, for each day, closing ledger, holds, available, fees assessed
 - A posting changes balances from its value date.
 - E10 is booked on Day 5, so it runs before E9 on Day 6.
 - After each day's events, overdraft fees are assessed. Interest is posted at the end of Day 6.
+- On Day 5, Auth-B is judged after E7 and before that evening's fees. Available is already negative, so Auth-B is declined either way.
 - Hold expiry, cancel, and force release are available, but the official 6-day replay does not call them.
 - One lock covers authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Public balance reads take that same lock. Replay itself stays single-threaded.
 - Balances are calculated from entries. Nothing stores a running balance.
