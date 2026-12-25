@@ -94,3 +94,7 @@ Merged `feature/docs` to main. Started `feature/review-fixes`. Added tests for r
 ## 2026-12-25 20:42
 
 Started `feature/review-followup`. Public ledger reads and writes now take the same `ReentrantLock`: post, balances, holds, seen event ids. Repositories copy under their own synchronized methods. A concurrent read during authorizations stays consistent. Passing tests: 54 run, 0 failures.
+
+## 2026-12-25 20:43
+
+`process()` now rejects a booked day outside Day 1 to Day 6 and posts nothing. Replay still records those events as errors. Direct Day 7 process leaves ACC-001 at `0.00`. Passing tests: 55 run, 0 failures.

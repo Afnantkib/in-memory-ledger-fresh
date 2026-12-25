@@ -46,11 +46,6 @@ public final class ReplayEngine {
     }
 
     public void replay(List<Event> inputEvents) {
-        for (Event event : inputEvents) {
-            if (event.bookedDay() < EndOfDayService.FIRST_DAY || event.bookedDay() > EndOfDayService.LAST_DAY) {
-                errors.add(event.id() + ": booked day " + event.bookedDay() + " is outside Day 1 to Day 6");
-            }
-        }
         List<Event> ordered = orderByBookedDay(inputEvents);
         int index = 0;
         for (int day = EndOfDayService.FIRST_DAY; day <= EndOfDayService.LAST_DAY; day++) {
@@ -70,6 +65,10 @@ public final class ReplayEngine {
             }
             reports.add(snapshot(day));
         }
+        while (index < ordered.size()) {
+            process(ordered.get(index));
+            index++;
+        }
     }
 
     public void process(Event event) {
@@ -79,6 +78,10 @@ public final class ReplayEngine {
     private void processUnlocked(Event event) {
         if (ledgerService.hasSeenEvent(event.id())) {
             errors.add(event.id() + ": duplicate event id, nothing posted");
+            return;
+        }
+        if (event.bookedDay() < EndOfDayService.FIRST_DAY || event.bookedDay() > EndOfDayService.LAST_DAY) {
+            errors.add(event.id() + ": booked day " + event.bookedDay() + " is outside Day 1 to Day 6");
             return;
         }
         try {

@@ -91,6 +91,16 @@ class ReviewFixesTest {
     }
 
     @Test
+    void directProcessRejectsDayOutsideTheWindow() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.process(new Event("E99", 7, EventType.CREDIT, "ACC-001", Money.of(Currency.AED, "1.00"), 7, null, null));
+
+        assertEquals("0.00", engine.ledgerService().ledgerBalance("ACC-001", 6).toPlainString());
+        assertTrue(engine.errors().stream().anyMatch(error -> error.contains("outside Day 1 to Day 6")));
+        assertEquals(0, engine.ledgerService().ledgerEntries().size());
+    }
+
+    @Test
     void day3HoldRemainsVisibleAfterLaterSettlement() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());
