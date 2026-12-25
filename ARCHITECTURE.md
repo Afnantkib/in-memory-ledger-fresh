@@ -7,16 +7,17 @@ This is an in-memory ledger core. It is not a bank platform.
 - Accounts, events, ledger entries, and hold status rows live in memory.
 - Entries and hold rows are append-only. Old rows are never updated or deleted.
 - Balances are calculated from entries and holds. Nothing stores a running balance.
+- Ledger and hold are the stored amounts. Available is ledger minus hold.
 - Ledger balance uses value date. Processing order uses booked day, then input order inside that day.
 - Money is `BigDecimal` at the currency scale. Currency is the enum `AED` or `BHD`. Scale lives on that enum.
 - Movement directions come from `movement-codes.yml`, loaded at startup.
-- One `ReentrantLock` is shared by authorize, settle, cancel, force release, expiry, and replay `process`.
+- One `ReentrantLock` is shared by authorize, settle, cancel, force release, expiry, end of day, and replay `process`.
 - Check available then place hold, and check hold status then settle or release, each happen inside that lock.
 - Replay is single-threaded because event order matters. End-of-day fee and interest posting run on that same replay thread.
 
 ## Packages
 
-- `model`: Account, Currency, Money, Event, LedgerEntry, HoldRecord, MovementCode
+- `model`: Account, Currency, Money, Event, EventType, LedgerEntry, HoldRecord, HoldStatus, MovementCode
 - `repo`: AccountRepository, LedgerRepository, HoldRepository
 - `service`: LedgerService, AuthorizationService, EndOfDayService, ReplayEngine
 - `config`: MovementCodeLoader

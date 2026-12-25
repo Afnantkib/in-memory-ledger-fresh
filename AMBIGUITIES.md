@@ -39,6 +39,12 @@ A hold expires 7 days after approval. Auth-A approved on Day 2 expires on Day 9.
 
 The brief says a duplicate event id is rejected and posts nothing. It does not say whether a retry should return the original result. This ledger treats a retry of a successful id as an error. A failed id can be sent again.
 
+## Ledger, hold, and available
+
+The brief talks about ledger balance, holds, and available funds. It does not say whether available is stored.
+
+This ledger stores ledger and hold. Available is calculated as ledger minus hold. An approved hold reduces available, not ledger.
+
 ## Money storage
 
 Two common approaches:

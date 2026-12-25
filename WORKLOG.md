@@ -82,3 +82,7 @@ Merged `feature/hold-lifecycle` to main. Started `feature/thread-safety`. One `R
 ## 2026-12-25 19:29
 
 Merged `feature/thread-safety` to main. Started `feature/known-limitation`. `KnownLimitationTest` expects that after E9 the three fees caused by E7 are refunded and Day 6 closes at `465.00`. It fails on purpose: fees stay, fee count is 3, Day 6 closes at `390.93`. The other 44 tests pass.
+
+## 2026-12-25 19:35
+
+Merged `feature/known-limitation` to main. Started `feature/docs`. README now has the expected replay numbers and the idempotency rules. Architecture and numbers say ledger and hold are stored, and available is ledger minus hold. Ambiguities record that same choice.

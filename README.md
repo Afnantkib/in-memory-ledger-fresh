@@ -41,6 +41,29 @@ The report prints, for each day, closing ledger, holds, available, fees assessed
 - Hold expiry, cancel, and force release are available, but the official 6-day replay does not call them.
 - One lock covers authorize, settle, cancel, force release, expiry, and replay `process`. Replay itself stays single-threaded.
 - Balances are calculated from entries. Nothing stores a running balance.
+- Ledger and hold are stored. Available is ledger minus hold.
+
+## Expected replay results
+
+ACC-001 closings: `250.00`, `250.00`, `650.00`, `465.00`, `-230.00`, `390.93`.
+Day 2 at the end of Day 5, before fees: `-370.00`.
+Three fees, value dated Days 2, 4, and 5.
+Auth-A settled. Auth-Z rejected. Auth-B declined.
+ACC-001 interest `0.93`. ACC-002 interest `0.008`. ACC-002 final `10.008`.
+
+## Idempotency
+
+A successful event id is accepted once. If the same id comes in again, nothing new is posted and the replay records a duplicate error.
+
+A retry does not return the first result. It only refuses to post again.
+
+A failed event does not keep its id, so the same id can be sent again after a fix.
+
+Other repeats:
+- An event can be reversed only once.
+- An overdraft fee is charged at most once per account per day.
+- A second cancel does nothing.
+- Interest is posted once at the end of Day 6. A second call posts nothing.
 
 ## Documents
 
