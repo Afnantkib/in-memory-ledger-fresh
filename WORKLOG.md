@@ -50,3 +50,11 @@ Went back to money. Currency is now an enum, `AED` and `BHD`, instead of a strin
 ## 2026-12-25 19:11
 
 Started `feature/movement-codes`. Added the `MovementCode` enum and `movement-codes.yml`. The loader stops startup on a missing code, unknown code, missing field, or a direction other than `-1`, `0`, or `1`. Tests cover every code in the real file. Tests: 16 run, 0 failures.
+
+## 2026-12-25 19:14
+
+Started `feature/ledger-core`. Kept two stored amounts: ledger and hold. Available is ledger minus hold, not a third stored number. Entries are append-only. Ledger balance uses value date, not booked day. A duplicate event id is rejected and posts nothing. Currency stays the enum. Tests: 19 run, 0 failures.
+
+## 2026-12-25 19:15
+
+Updated `README.md` and `ARCHITECTURE.md` so they say currency is the enum `AED` or `BHD`, with scale on the enum. `NUMBERS.md` already had that.

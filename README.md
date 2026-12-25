@@ -14,7 +14,7 @@ export JAVA_HOME=/path/to/jdk-21
 mvn test
 ```
 
-The suite checks Java 21, SnakeYAML, `Money`, and `movement-codes.yml`. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`.
+The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, and the append-only ledger. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing.
 
 ## Documents
 
