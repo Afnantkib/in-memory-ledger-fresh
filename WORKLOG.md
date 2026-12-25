@@ -142,3 +142,7 @@ Started `feature/replay-once`. A second `replay` on the same engine is rejected.
 ## 2026-12-25 21:15
 
 Merged `feature/replay-once` to main. Started `feature/fee-value-date-docs`. AMBIGUITIES, README, and NUMBERS now say the original statement valued a fee on the assessment day, and this ledger follows the later decision: value date is the negative day. Official fees are still booked Day 5 and valued Days 2, 4, and 5. Passing tests: 61 run, 0 failures. Day 6 still closes at `390.93`.
+
+## 2026-12-25 21:17
+
+Merged `feature/fee-value-date-docs` to main. Started `feature/hide-ledger-repositories`. `LedgerService` no longer returns the live ledger or hold repositories. Callers read copies through `ledgerEntries()` and `holdEntries()`. Clearing a returned list does not change stored rows. Passing tests: 61 run, 0 failures. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.

@@ -273,12 +273,8 @@ public final class LedgerService {
         return withLock(ledger::all);
     }
 
-    public LedgerRepository ledger() {
-        return ledger;
-    }
-
-    public HoldRepository holds() {
-        return holds;
+    public List<HoldRecord> holdEntries() {
+        return withLock(holds::all);
     }
 
     public Map<MovementCode, MovementDirections> directions() {

@@ -37,6 +37,8 @@ class LedgerServiceTest {
 
         ledger.all().clear();
         assertEquals(2, ledger.all().size());
+        service.ledgerEntries().clear();
+        assertEquals(2, service.ledgerEntries().size());
     }
 
     @Test

@@ -44,6 +44,7 @@ The report prints, for each day, closing ledger, holds, available, fees assessed
 - Hold expiry, cancel, and force release are available, but the official 6-day replay does not call them.
 - One lock covers authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Public balance reads take that same lock. Replay itself stays single-threaded.
 - Balances are calculated from entries. Nothing stores a running balance.
+- Ledger and hold rows are read as copies. Callers cannot append through the service repositories.
 - Ledger and hold are stored. Available is ledger minus hold.
 - Ledger balances use the YAML ledger directions. Holds are reconstructed from hold status rows, not from the YAML hold column. A declined AUTH still posts an AUTH row.
 
