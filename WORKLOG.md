@@ -126,3 +126,7 @@ Auth-B is judged after E7 and before Day 5 fees. Before those fees, Day 5 ledger
 ## 2026-12-25 20:45
 
 The SnakeYAML comment in `pom.xml` now says the file is loaded at startup. Movement-code tests still pass.
+
+## 2026-12-25 20:46
+
+Replay now records a booked day before Day 1 instead of skipping it. Errors found after Day 6, such as a Day 7 event, are copied onto the Day 6 report. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`. Passing tests: 59 run, 0 failures. `KnownLimitationTest` still fails on purpose.

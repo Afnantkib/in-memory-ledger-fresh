@@ -50,6 +50,7 @@ public final class ReplayEngine {
         int index = 0;
         for (int day = EndOfDayService.FIRST_DAY; day <= EndOfDayService.LAST_DAY; day++) {
             while (index < ordered.size() && ordered.get(index).bookedDay() < day) {
+                process(ordered.get(index));
                 index++;
             }
             while (index < ordered.size() && ordered.get(index).bookedDay() == day) {
@@ -68,6 +69,11 @@ public final class ReplayEngine {
         while (index < ordered.size()) {
             process(ordered.get(index));
             index++;
+        }
+        if (!reports.isEmpty()) {
+            DayReport last = reports.get(reports.size() - 1);
+            last.errors.clear();
+            last.errors.addAll(errors);
         }
     }
 

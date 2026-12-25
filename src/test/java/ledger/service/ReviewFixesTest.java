@@ -87,6 +87,20 @@ class ReviewFixesTest {
         engine.replay(events);
 
         assertTrue(engine.errors().stream().anyMatch(error -> error.contains("outside Day 1 to Day 6")));
+        assertTrue(engine.reports().get(5).errors().stream().anyMatch(error -> error.contains("E99")));
+        assertEquals("390.93", closing(engine, 6, "ACC-001"));
+    }
+
+    @Test
+    void bookedDayBeforeTheWindowIsRecorded() {
+        ReplayEngine engine = new ReplayEngine();
+        List<Event> events = new ArrayList<>(ReplayEngine.officialStream());
+        events.add(new Event("E0", 0, EventType.CREDIT, "ACC-001", Money.of(Currency.AED, "1.00"), 1, null, null));
+        engine.replay(events);
+
+        assertTrue(engine.errors().stream().anyMatch(error -> error.startsWith("E0:")));
+        assertTrue(engine.reports().get(0).errors().stream().anyMatch(error -> error.startsWith("E0:")));
+        assertEquals("250.00", closing(engine, 1, "ACC-001"));
         assertEquals("390.93", closing(engine, 6, "ACC-001"));
     }
 
