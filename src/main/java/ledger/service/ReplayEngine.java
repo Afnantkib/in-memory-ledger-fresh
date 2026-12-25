@@ -73,6 +73,10 @@ public final class ReplayEngine {
     }
 
     public void process(Event event) {
+        ledgerService.withLock(() -> processUnlocked(event));
+    }
+
+    private void processUnlocked(Event event) {
         if (ledgerService.hasSeenEvent(event.id())) {
             errors.add(event.id() + ": duplicate event id, nothing posted");
             return;

@@ -74,3 +74,7 @@ Merged `feature/end-of-day` to main. Started `feature/replay`. Events run by boo
 ## 2026-12-25 19:24
 
 Merged `feature/replay` to main. Started `feature/hold-lifecycle`. A hold expires 7 days after approval. Auth-A on Day 2 expires on Day 9. Settlement after expiry needs manual review. Cancel releases once; a repeat posts nothing. Force release needs an approver and a reason. The official 6-day replay does not expire, cancel, or force-release. Tests: 41 run, 0 failures.
+
+## 2026-12-25 19:26
+
+Merged `feature/hold-lifecycle` to main. Started `feature/thread-safety`. One `ReentrantLock` covers authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Check available then place hold, and check hold status then settle or cancel, each happen inside that lock. Replay stays single-threaded. 100 auths of 10 against 100 approve exactly 10. The same event id from 20 threads posts once. Settle and cancel race: exactly one wins. Tests: 44 run, 0 failures.

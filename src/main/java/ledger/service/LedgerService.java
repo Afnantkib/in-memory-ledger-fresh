@@ -16,6 +16,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 public final class LedgerService {
 
@@ -24,7 +26,28 @@ public final class LedgerService {
     private final HoldRepository holds;
     private final Map<MovementCode, MovementDirections> directions;
     private final Set<String> seenEventIds = new HashSet<>();
+    private final ReentrantLock lock = new ReentrantLock();
     private int nextEntryNumber = 1;
+
+    /**
+     * One lock for every read or write of ledger state.
+     * Reentrant so a locked authorize can still call locked balance methods.
+     */
+    public <T> T withLock(Supplier<T> action) {
+        lock.lock();
+        try {
+            return action.get();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void withLock(Runnable action) {
+        withLock(() -> {
+            action.run();
+            return null;
+        });
+    }
 
     public LedgerService(AccountRepository accounts, LedgerRepository ledger) {
         this(accounts, ledger, new HoldRepository());
