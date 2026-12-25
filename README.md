@@ -14,7 +14,7 @@ export JAVA_HOME=/path/to/jdk-21
 mvn test
 ```
 
-The suite checks Java 21, SnakeYAML, and `Money`: AED 2 decimals, BHD 3 decimals, HALF_UP rounding, and the 3-part split.
+The suite checks Java 21, SnakeYAML, and `Money`: `Currency` enum, AED 2 decimals, BHD 3 decimals, HALF_UP rounding, and the 3-part split.
 
 ## Documents
 

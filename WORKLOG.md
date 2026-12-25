@@ -42,3 +42,7 @@ Ready to commit project setup, then the documents. Setup tests still pass: 2 tes
 ## 2026-12-25 19:07
 
 Started `feature/money`. Added `Money` with `BigDecimal`, AED 2 decimals, BHD 3 decimals, and HALF_UP. Input with too many decimals is rejected. BHD `10.008` is stored as `10.008`. The 3-part split of `10.000` is `3.334`, `3.333`, `3.333`. Tests: 10 run, 0 failures.
+
+## 2026-12-25 19:09
+
+Went back to money. Currency is now an enum, `AED` and `BHD`, instead of a string. Scale lives on the enum. Mixed-currency add is rejected. Tests: 11 run, 0 failures.

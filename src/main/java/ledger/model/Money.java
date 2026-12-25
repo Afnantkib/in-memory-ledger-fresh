@@ -9,37 +9,24 @@ import java.util.Objects;
  */
 public final class Money {
 
-    public static final String AED = "AED";
-    public static final String BHD = "BHD";
-
-    private final String currency;
+    private final Currency currency;
     private final BigDecimal amount;
 
-    private Money(String currency, BigDecimal amount) {
+    private Money(Currency currency, BigDecimal amount) {
         this.currency = currency;
         this.amount = amount;
     }
 
-    public static int scaleOf(String currency) {
-        if (AED.equals(currency)) {
-            return 2;
-        }
-        if (BHD.equals(currency)) {
-            return 3;
-        }
-        throw new IllegalArgumentException("Unknown currency: " + currency);
+    public static Money zero(Currency currency) {
+        return of(currency, BigDecimal.ZERO.setScale(currency.scale()));
     }
 
-    public static Money zero(String currency) {
-        return of(currency, BigDecimal.ZERO.setScale(scaleOf(currency)));
-    }
-
-    public static Money of(String currency, String rawAmount) {
+    public static Money of(Currency currency, String rawAmount) {
         return of(currency, new BigDecimal(rawAmount));
     }
 
-    public static Money of(String currency, BigDecimal rawAmount) {
-        int scale = scaleOf(currency);
+    public static Money of(Currency currency, BigDecimal rawAmount) {
+        int scale = currency.scale();
         // Input must already fit the currency. Silent rounding would hide bad events.
         if (rawAmount.stripTrailingZeros().scale() > scale) {
             throw new IllegalArgumentException(
@@ -51,11 +38,11 @@ public final class Money {
     /**
      * Used after a calculation such as interest, where extra digits must be rounded.
      */
-    public static Money rounded(String currency, BigDecimal rawAmount) {
-        return new Money(currency, rawAmount.setScale(scaleOf(currency), RoundingMode.HALF_UP));
+    public static Money rounded(Currency currency, BigDecimal rawAmount) {
+        return new Money(currency, rawAmount.setScale(currency.scale(), RoundingMode.HALF_UP));
     }
 
-    public String currency() {
+    public Currency currency() {
         return currency;
     }
 
@@ -108,7 +95,7 @@ public final class Money {
      * The first part takes any leftover fils so we do not lose money.
      */
     public Money[] splitIntoThree() {
-        BigDecimal third = amount.divide(BigDecimal.valueOf(3), scaleOf(currency), RoundingMode.HALF_UP);
+        BigDecimal third = amount.divide(BigDecimal.valueOf(3), currency.scale(), RoundingMode.HALF_UP);
         Money second = new Money(currency, third);
         Money thirdPart = new Money(currency, third);
         Money first = new Money(currency, amount.subtract(third).subtract(third));
@@ -120,7 +107,7 @@ public final class Money {
     }
 
     private void requireSameCurrency(Money other) {
-        if (!currency.equals(other.currency)) {
+        if (currency != other.currency) {
             throw new IllegalArgumentException("Currency mismatch: " + currency + " vs " + other.currency);
         }
     }
@@ -133,7 +120,7 @@ public final class Money {
         if (!(obj instanceof Money other)) {
             return false;
         }
-        return currency.equals(other.currency) && amount.compareTo(other.amount) == 0;
+        return currency == other.currency && amount.compareTo(other.amount) == 0;
     }
 
     @Override
