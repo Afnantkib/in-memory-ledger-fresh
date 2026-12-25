@@ -15,6 +15,7 @@ This is an in-memory ledger core. It is not a bank platform.
 - One `ReentrantLock` is shared by authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Public balance reads take that same lock.
 - Check available then place hold, and check hold status then settle or release, each happen inside that lock.
 - Replay is single-threaded because event order matters. End-of-day fee and interest posting run on that same replay thread.
+- One engine runs `replay` once. A second call is rejected, so the daily report stays six days.
 
 ## Packages
 

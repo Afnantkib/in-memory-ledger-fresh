@@ -11,6 +11,8 @@ This ledger keeps three orders separate:
 
 E10 therefore runs on Day 5. ACC-002 earns `0.004` on Day 5 and Day 6, total `0.008`. Strict listed-order replay would put E10 on Day 6 and interest would be `0.004`.
 
+The brief does not say whether the same engine may replay twice. This ledger rejects a second `replay` on the same engine. A second pass would treat every official id as a duplicate and append six more daily reports.
+
 ## Fee look-back
 
 A fee is due when that day's closing ledger is negative. E7 is booked on Day 5 but valued on Day 2, so Day 2 becomes negative after Day 2 has already been printed. Each evening the ledger rechecks Day 1 through today and charges any negative day not yet charged. The fee value date is the negative day.

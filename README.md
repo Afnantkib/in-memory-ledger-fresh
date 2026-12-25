@@ -30,11 +30,12 @@ mvn -q -DincludeScope=runtime dependency:build-classpath -Dmdep.outputFile=targe
 java -cp "target/classes:$(cat target/cp.txt)" ledger.ReplayRunner
 ```
 
-The report prints, for each day, closing ledger, holds, available, fees assessed that evening, fees still posted, authorization states, and errors.
+The report prints, for each day, closing ledger, holds, available, fees assessed that evening, fees still posted, authorization states, and errors. One engine runs `replay` once. A second call is rejected.
 
 ## Replay rules
 
 - Events are processed by booked day. Input order is kept inside a day.
+- One engine runs the six-day replay once. Create a new engine to replay again.
 - A posting changes balances from its value date.
 - E10 is booked on Day 5, so it runs before E9 on Day 6.
 - After each day's events, overdraft fees are assessed. Interest is posted at the end of Day 6.
