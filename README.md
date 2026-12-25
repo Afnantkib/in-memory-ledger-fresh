@@ -14,7 +14,7 @@ export JAVA_HOME=/path/to/jdk-21
 mvn test
 ```
 
-The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, the append-only ledger, authorizations, end of day, the official replay, and hold lifecycle. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing. An approved hold reduces available, not ledger. Settlement releases the whole hold. An unknown settlement posts nothing. AED overdraft fees look back to Day 1. There is no BHD fee. Interest is rounded each day, then summed.
+The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, the append-only ledger, authorizations, end of day, the official replay, hold lifecycle, and thread safety. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing. An approved hold reduces available, not ledger. Settlement releases the whole hold. An unknown settlement posts nothing. AED overdraft fees look back to Day 1. There is no BHD fee. Interest is rounded each day, then summed.
 
 ## Run the replay
 
@@ -33,6 +33,7 @@ The report prints, for each day, closing ledger, holds, available, fees assessed
 - E10 is booked on Day 5, so it runs before E9 on Day 6.
 - After each day's events, overdraft fees are assessed. Interest is posted at the end of Day 6.
 - Hold expiry, cancel, and force release are available, but the official 6-day replay does not call them.
+- One lock covers authorize, settle, cancel, force release, expiry, and replay `process`. Replay itself stays single-threaded.
 - Balances are calculated from entries. Nothing stores a running balance.
 
 ## Documents

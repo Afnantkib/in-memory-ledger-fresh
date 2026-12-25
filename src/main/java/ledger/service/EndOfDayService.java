@@ -31,6 +31,10 @@ public final class EndOfDayService {
      * So each evening we re-check every day from Day 1 through today, oldest first.
      */
     public List<String> assessFees(int today) {
+        return ledgerService.withLock(() -> assessFeesUnlocked(today));
+    }
+
+    private List<String> assessFeesUnlocked(int today) {
         List<String> assessed = new ArrayList<>();
         for (Account account : accounts.all()) {
             if (account.currency() != Currency.AED) {
@@ -57,6 +61,10 @@ public final class EndOfDayService {
      * Each day is rounded first, then the rounded values are added, so the credit matches the sum.
      */
     public Money capitalizeInterest(String accountId) {
+        return ledgerService.withLock(() -> capitalizeInterestUnlocked(accountId));
+    }
+
+    private Money capitalizeInterestUnlocked(String accountId) {
         Account account = ledgerService.requireAccount(accountId);
         Money total = Money.zero(account.currency());
         for (int day = FIRST_DAY; day <= LAST_DAY; day++) {

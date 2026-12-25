@@ -20,6 +20,26 @@ public final class AuthorizationService {
     }
 
     public HoldRecord authorize(String eventId, String authorizationId, String accountId, Money amount, int day) {
+        return ledgerService.withLock(() -> authorizeUnlocked(eventId, authorizationId, accountId, amount, day));
+    }
+
+    public void settle(String eventId, String authorizationId, String accountId, Money settleAmount, int bookedDay, int valueDate) {
+        ledgerService.withLock(() -> settleUnlocked(eventId, authorizationId, accountId, settleAmount, bookedDay, valueDate));
+    }
+
+    public void expireHolds(int today) {
+        ledgerService.withLock(() -> expireHoldsUnlocked(today));
+    }
+
+    public void cancel(String authorizationId, int day) {
+        ledgerService.withLock(() -> cancelUnlocked(authorizationId, day));
+    }
+
+    public void forceRelease(String authorizationId, String approver, String reason, int day) {
+        ledgerService.withLock(() -> forceReleaseUnlocked(authorizationId, approver, reason, day));
+    }
+
+    private HoldRecord authorizeUnlocked(String eventId, String authorizationId, String accountId, Money amount, int day) {
         Account account = ledgerService.requireAccount(accountId);
         ledgerService.validateAmount(account, amount);
 
@@ -44,7 +64,7 @@ public final class AuthorizationService {
         return approved;
     }
 
-    public void settle(String eventId, String authorizationId, String accountId, Money settleAmount, int bookedDay, int valueDate) {
+    private void settleUnlocked(String eventId, String authorizationId, String accountId, Money settleAmount, int bookedDay, int valueDate) {
         Account account = ledgerService.requireAccount(accountId);
         ledgerService.validateAmount(account, settleAmount);
 
@@ -66,13 +86,14 @@ public final class AuthorizationService {
             throw new IllegalArgumentException("Settlement is above the hold amount");
         }
 
+        // Check hold status and settle inside the same lock.
         holds.append(new HoldRecord(
                 authorizationId, accountId, latest.amount(), HoldStatus.SETTLED, "settled", bookedDay));
         ledgerService.post(eventId, accountId, MovementCode.HOLD_RELEASE, latest.amount(), bookedDay, valueDate);
         ledgerService.post(eventId, accountId, MovementCode.SETTLE, settleAmount, bookedDay, valueDate);
     }
 
-    public void expireHolds(int today) {
+    private void expireHoldsUnlocked(int today) {
         for (HoldRecord latest : ledgerService.latestHoldByAuthorization().values()) {
             if (latest.status() != HoldStatus.APPROVED) {
                 continue;
@@ -83,7 +104,7 @@ public final class AuthorizationService {
         }
     }
 
-    public void cancel(String authorizationId, int day) {
+    private void cancelUnlocked(String authorizationId, int day) {
         HoldRecord latest = ledgerService.latestHold(authorizationId);
         if (latest == null) {
             throw new IllegalArgumentException("Unknown authorization: " + authorizationId);
@@ -98,7 +119,7 @@ public final class AuthorizationService {
         release(latest, HoldStatus.CANCELLED, "cancelled", day);
     }
 
-    public void forceRelease(String authorizationId, String approver, String reason, int day) {
+    private void forceReleaseUnlocked(String authorizationId, String approver, String reason, int day) {
         if (approver == null || approver.isBlank() || reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("Force release requires an approver and a reason");
         }
