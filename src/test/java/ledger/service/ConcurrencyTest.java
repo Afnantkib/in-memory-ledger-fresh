@@ -148,7 +148,7 @@ class ConcurrencyTest {
         pool.shutdownNow();
 
         assertEquals("50.00", engine.ledgerService().ledgerBalance("ACC-001", 1).toPlainString());
-        assertEquals(1, engine.ledgerService().ledger().all().size());
+        assertEquals(1, engine.ledgerService().ledgerEntries().size());
     }
 
     @Test

@@ -103,11 +103,11 @@ public final class ReplayEngine {
     }
 
     public List<DayReport> reports() {
-        return reports;
+        return new ArrayList<>(reports);
     }
 
     public List<String> errors() {
-        return errors;
+        return new ArrayList<>(errors);
     }
 
     public LedgerService ledgerService() {
@@ -201,41 +201,81 @@ public final class ReplayEngine {
 
     private DayReport snapshot(int day) {
         DayReport report = new DayReport(day);
-        report.errors.addAll(errors);
-        report.fees.addAll(feesByDay.getOrDefault(day, List.of()));
-        report.feesStillPosted.addAll(feesStillPosted(day));
+        report.errors().addAll(errors);
+        report.fees().addAll(feesByDay.getOrDefault(day, List.of()));
+        report.feesStillPosted().addAll(feesStillPosted(day));
         for (Account account : accounts.all()) {
             AccountDay view = new AccountDay();
             view.accountId = account.id();
             view.closingLedger = ledgerService.ledgerBalance(account.id(), day);
             view.holds = ledgerService.holdBalance(account.id(), day);
             view.available = ledgerService.availableBalance(account.id(), day);
-            report.accounts.add(view);
+            report.accounts().add(view);
         }
         for (HoldRecord hold : ledgerService.holdStatusAsOf(day).values()) {
-            report.authorizations.add(hold.authorizationId() + " " + hold.status() + " (" + hold.reason() + ")");
+            report.authorizations().add(hold.authorizationId() + " " + hold.status() + " (" + hold.reason() + ")");
         }
         return report;
     }
 
     public static final class DayReport {
-        public final int day;
-        public final List<AccountDay> accounts = new ArrayList<>();
-        public final List<String> fees = new ArrayList<>();
-        public final List<String> feesStillPosted = new ArrayList<>();
-        public final List<String> authorizations = new ArrayList<>();
-        public final List<String> errors = new ArrayList<>();
+        private final int day;
+        private final List<AccountDay> accounts = new ArrayList<>();
+        private final List<String> fees = new ArrayList<>();
+        private final List<String> feesStillPosted = new ArrayList<>();
+        private final List<String> authorizations = new ArrayList<>();
+        private final List<String> errors = new ArrayList<>();
 
         public DayReport(int day) {
             this.day = day;
         }
+
+        public int day() {
+            return day;
+        }
+
+        public List<AccountDay> accounts() {
+            return accounts;
+        }
+
+        public List<String> fees() {
+            return fees;
+        }
+
+        public List<String> feesStillPosted() {
+            return feesStillPosted;
+        }
+
+        public List<String> authorizations() {
+            return authorizations;
+        }
+
+        public List<String> errors() {
+            return errors;
+        }
     }
 
     public static final class AccountDay {
-        public String accountId;
-        public Money closingLedger;
-        public Money holds;
-        public Money available;
+        private String accountId;
+        private Money closingLedger;
+        private Money holds;
+        private Money available;
+
+        public String accountId() {
+            return accountId;
+        }
+
+        public Money closingLedger() {
+            return closingLedger;
+        }
+
+        public Money holds() {
+            return holds;
+        }
+
+        public Money available() {
+            return available;
+        }
     }
 
     private List<String> feesStillPosted(int day) {

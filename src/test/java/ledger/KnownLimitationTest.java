@@ -20,7 +20,7 @@ class KnownLimitationTest {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());
 
-        long feeCount = engine.ledgerService().ledger().all().stream()
+        long feeCount = engine.ledgerService().ledgerEntries().stream()
                 .filter(entry -> entry.movementCode() == MovementCode.FEE)
                 .count();
 

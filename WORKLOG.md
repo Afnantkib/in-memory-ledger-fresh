@@ -102,3 +102,7 @@ Started `feature/review-followup`. Public ledger reads and writes now take the s
 ## 2026-12-25 20:43
 
 `process()` now also rejects a value date outside Day 1 to Day 6. A value date of 0 posts nothing. Hold expiry on Day 9 still posts, because that path is outside the official event window. Passing tests: 56 run, 0 failures.
+
+## 2026-12-25 20:43
+
+`reports()` and `errors()` now return copies. Day reports use getters instead of public fields. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`. Passing tests: 56 run, 0 failures.

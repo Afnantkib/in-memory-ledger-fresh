@@ -71,7 +71,7 @@ class ReviewFixesTest {
         engine.endOfDayService().capitalizeInterest("ACC-001");
         engine.endOfDayService().capitalizeInterest("ACC-002");
 
-        long interestRows = engine.ledgerService().ledger().all().stream()
+        long interestRows = engine.ledgerService().ledgerEntries().stream()
                 .filter(entry -> entry.movementCode() == MovementCode.INTEREST)
                 .count();
         assertEquals(2, interestRows);
@@ -125,22 +125,22 @@ class ReviewFixesTest {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());
 
-        assertEquals(3, engine.reports().get(5).feesStillPosted.size());
+        assertEquals(3, engine.reports().get(5).feesStillPosted().size());
         assertEquals("0.93", interestTotal(engine, "ACC-001"));
         assertEquals("0.008", interestTotal(engine, "ACC-002"));
     }
 
     private static String closing(ReplayEngine engine, int day, String accountId) {
-        for (ReplayEngine.AccountDay account : engine.reports().get(day - 1).accounts) {
-            if (account.accountId.equals(accountId)) {
-                return account.closingLedger.toPlainString();
+        for (ReplayEngine.AccountDay account : engine.reports().get(day - 1).accounts()) {
+            if (account.accountId().equals(accountId)) {
+                return account.closingLedger().toPlainString();
             }
         }
         throw new IllegalStateException("Missing account " + accountId);
     }
 
     private static String interestTotal(ReplayEngine engine, String accountId) {
-        return engine.ledgerService().ledger().all().stream()
+        return engine.ledgerService().ledgerEntries().stream()
                 .filter(entry -> entry.accountId().equals(accountId) && entry.movementCode() == MovementCode.INTEREST)
                 .findFirst()
                 .orElseThrow()
