@@ -36,6 +36,7 @@ public final class ReplayEngine {
     private final List<String> errors = new ArrayList<>();
     private final List<DayReport> reports = new ArrayList<>();
     private final Map<Integer, List<String>> feesByDay = new HashMap<>();
+    private boolean replayed;
 
     public ReplayEngine() {
         accounts.append(new Account("ACC-001", Currency.AED, Money.of(Currency.AED, "0.00")));
@@ -46,6 +47,10 @@ public final class ReplayEngine {
     }
 
     public void replay(List<Event> inputEvents) {
+        if (replayed) {
+            throw new IllegalStateException("Replay already ran on this engine");
+        }
+        replayed = true;
         List<Event> ordered = orderByBookedDay(inputEvents);
         int index = 0;
         for (int day = EndOfDayService.FIRST_DAY; day <= EndOfDayService.LAST_DAY; day++) {

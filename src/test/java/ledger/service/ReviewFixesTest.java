@@ -150,6 +150,19 @@ class ReviewFixesTest {
     }
 
     @Test
+    void secondReplayOnTheSameEngineIsRejected() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.replay(ReplayEngine.officialStream());
+
+        IllegalStateException error = assertThrows(IllegalStateException.class, () ->
+                engine.replay(ReplayEngine.officialStream()));
+        assertTrue(error.getMessage().contains("already ran"));
+        assertEquals(6, engine.reports().size());
+        assertEquals("390.93", closing(engine, 6, "ACC-001"));
+        assertEquals("10.008", closing(engine, 6, "ACC-002"));
+    }
+
+    @Test
     void reportCopiesCannotChangeEngineState() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());

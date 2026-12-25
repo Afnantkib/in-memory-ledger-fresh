@@ -134,3 +134,7 @@ Replay now records a booked day before Day 1 instead of skipping it. Errors foun
 ## 2026-12-25 20:54
 
 Started `feature/duplicate-event-id`. `LedgerService.post` now rejects a duplicate event id, including a direct post after replay. After official replay, posting `E1` again leaves Day 1 at `250.00` and Day 6 at `390.93`. Settlement and E10 still write more than one row for one id. The duplicate test now posts twice. Passing tests: 60 run, 0 failures. `KnownLimitationTest` still fails on purpose. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.
+
+## 2026-12-25 21:02
+
+Started `feature/replay-once`. A second `replay` on the same engine is rejected. After the official stream, a second call leaves 6 daily reports, ACC-001 at `390.93`, and ACC-002 at `10.008`. Passing tests: 61 run, 0 failures. Official replay still prints those closings.
