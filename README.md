@@ -14,7 +14,25 @@ export JAVA_HOME=/path/to/jdk-21
 mvn test
 ```
 
-The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, the append-only ledger, authorizations, and end of day. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing. An approved hold reduces available, not ledger. Settlement releases the whole hold. An unknown settlement posts nothing. AED overdraft fees look back to Day 1. There is no BHD fee. Interest is rounded each day, then summed.
+The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, the append-only ledger, authorizations, end of day, and the official replay. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing. An approved hold reduces available, not ledger. Settlement releases the whole hold. An unknown settlement posts nothing. AED overdraft fees look back to Day 1. There is no BHD fee. Interest is rounded each day, then summed.
+
+## Run the replay
+
+```bash
+mvn -q -DskipTests compile
+mvn -q -DincludeScope=runtime dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+java -cp "target/classes:$(cat target/cp.txt)" ledger.ReplayRunner
+```
+
+The report prints, for each day, closing ledger, holds, available, fees assessed that evening, fees still posted, authorization states, and errors.
+
+## Replay rules
+
+- Events are processed by booked day. Input order is kept inside a day.
+- A posting changes balances from its value date.
+- E10 is booked on Day 5, so it runs before E9 on Day 6.
+- After each day's events, overdraft fees are assessed. Interest is posted at the end of Day 6.
+- Balances are calculated from entries. Nothing stores a running balance.
 
 ## Documents
 

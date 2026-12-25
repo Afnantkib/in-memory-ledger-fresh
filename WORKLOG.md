@@ -66,3 +66,7 @@ Merged `feature/ledger-core` to main. Started `feature/authorization`. An approv
 ## 2026-12-25 19:18
 
 Merged `feature/authorization` to main. Started `feature/end-of-day`. AED overdraft fee is `25.00`, once per account per day, when that day's closing ledger is negative. Each evening looks back from Day 1 through today. There is no BHD fee. Fees are not refunded after a later credit. Interest is `0.04%` per day on a positive closing, rounded each day, then summed. One credit is posted on Day 6. Tests: 29 run, 0 failures.
+
+## 2026-12-25 19:21
+
+Merged `feature/end-of-day` to main. Started `feature/replay`. Events run by booked day, input order kept inside a day. E10 runs on Day 5, before E9. After each day, fees are assessed. Interest is posted at the end of Day 6. Official replay: ACC-001 closings `250.00`, `250.00`, `650.00`, `465.00`, `-230.00`, `390.93`. Day 2 at end of Day 5 before fees is `-370.00`. Three fees value-dated Days 2, 4, and 5. Auth-A settled, Auth-Z rejected, Auth-B declined. ACC-002 final `10.008`. A failed event id can be retried. A reversal of rejected E6 posts nothing. Tests: 36 run, 0 failures.
