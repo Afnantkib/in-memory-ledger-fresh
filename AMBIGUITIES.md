@@ -15,7 +15,9 @@ The brief does not say whether the same engine may replay twice. This ledger rej
 
 ## Fee look-back
 
-A fee is due when that day's closing ledger is negative. E7 is booked on Day 5 but valued on Day 2, so Day 2 becomes negative after Day 2 has already been printed. Each evening the ledger rechecks Day 1 through today and charges any negative day not yet charged. The fee value date is the negative day.
+A fee is due when that day's closing ledger is negative. E7 is booked on Day 5 but valued on Day 2, so Day 2 becomes negative after Day 2 has already been printed. Each evening the ledger rechecks Day 1 through today and charges any negative day not yet charged.
+
+The original statement says the fee is booked with `value_date` equal to the day assessed. The later decisions say the fee's value date is the negative day. This ledger follows the later decision. The three official fees are booked on Day 5 and valued on Days 2, 4, and 5.
 
 ## Interest knowledge
 

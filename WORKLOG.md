@@ -138,3 +138,7 @@ Started `feature/duplicate-event-id`. `LedgerService.post` now rejects a duplica
 ## 2026-12-25 21:02
 
 Started `feature/replay-once`. A second `replay` on the same engine is rejected. After the official stream, a second call leaves 6 daily reports, ACC-001 at `390.93`, and ACC-002 at `10.008`. Passing tests: 61 run, 0 failures. Official replay still prints those closings.
+
+## 2026-12-25 21:15
+
+Merged `feature/replay-once` to main. Started `feature/fee-value-date-docs`. AMBIGUITIES, README, and NUMBERS now say the original statement valued a fee on the assessment day, and this ledger follows the later decision: value date is the negative day. Official fees are still booked Day 5 and valued Days 2, 4, and 5. Passing tests: 61 run, 0 failures. Day 6 still closes at `390.93`.
