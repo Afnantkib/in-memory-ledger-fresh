@@ -46,3 +46,7 @@ Started `feature/money`. Added `Money` with `BigDecimal`, AED 2 decimals, BHD 3 
 ## 2026-12-25 19:09
 
 Went back to money. Currency is now an enum, `AED` and `BHD`, instead of a string. Scale lives on the enum. Mixed-currency add is rejected. Tests: 11 run, 0 failures.
+
+## 2026-12-25 19:11
+
+Started `feature/movement-codes`. Added the `MovementCode` enum and `movement-codes.yml`. The loader stops startup on a missing code, unknown code, missing field, or a direction other than `-1`, `0`, or `1`. Tests cover every code in the real file. Tests: 16 run, 0 failures.
