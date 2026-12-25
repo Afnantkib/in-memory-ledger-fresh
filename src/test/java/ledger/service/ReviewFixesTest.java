@@ -101,6 +101,16 @@ class ReviewFixesTest {
     }
 
     @Test
+    void valueDateOutsideTheWindowPostsNothing() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.process(new Event("E0", 1, EventType.CREDIT, "ACC-001", Money.of(Currency.AED, "10.00"), 0, null, null));
+
+        assertEquals("0.00", engine.ledgerService().ledgerBalance("ACC-001", 1).toPlainString());
+        assertTrue(engine.errors().stream().anyMatch(error -> error.contains("value date")));
+        assertEquals(0, engine.ledgerService().ledgerEntries().size());
+    }
+
+    @Test
     void day3HoldRemainsVisibleAfterLaterSettlement() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());

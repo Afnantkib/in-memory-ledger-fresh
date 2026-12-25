@@ -98,3 +98,7 @@ Started `feature/review-followup`. Public ledger reads and writes now take the s
 ## 2026-12-25 20:43
 
 `process()` now rejects a booked day outside Day 1 to Day 6 and posts nothing. Replay still records those events as errors. Direct Day 7 process leaves ACC-001 at `0.00`. Passing tests: 55 run, 0 failures.
+
+## 2026-12-25 20:43
+
+`process()` now also rejects a value date outside Day 1 to Day 6. A value date of 0 posts nothing. Hold expiry on Day 9 still posts, because that path is outside the official event window. Passing tests: 56 run, 0 failures.

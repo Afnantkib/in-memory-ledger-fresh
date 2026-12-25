@@ -84,6 +84,10 @@ public final class ReplayEngine {
             errors.add(event.id() + ": booked day " + event.bookedDay() + " is outside Day 1 to Day 6");
             return;
         }
+        if (event.valueDate() < EndOfDayService.FIRST_DAY || event.valueDate() > EndOfDayService.LAST_DAY) {
+            errors.add(event.id() + ": value date " + event.valueDate() + " is outside Day 1 to Day 6");
+            return;
+        }
         try {
             Account account = ledgerService.requireAccount(event.accountId());
             if (event.amount() != null) {
