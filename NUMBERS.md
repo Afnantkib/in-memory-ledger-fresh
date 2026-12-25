@@ -7,6 +7,7 @@ These are the numbers this ledger will use. Half of a required value is not used
 | AED precision | 2 decimals | AED is a 2-decimal currency. 1 decimal would drop fils. |
 | BHD precision | 3 decimals | BHD is a 3-decimal currency. 2 decimals would drop the third place. |
 | Money type | `BigDecimal` | Money must stay exact. `double` cannot store values like 0.10 cleanly. BHD `10.008` is stored as `10.008`, not as `10008` minor units. The brief asked for `BigDecimal` and currency precision. |
+| Currency type | enum `AED`, `BHD` | An enum keeps the two currencies distinct. A string would allow a typo such as `AE D` or `BHDD`. |
 | Rounding | HALF_UP | The brief asks for HALF_UP. HALF_EVEN would change midpoint cases such as 0.165 to 0.16. |
 | ACC-001 opening | AED 0.00 | Given opening balance. |
 | ACC-002 opening | BHD 0.000 | Given opening balance. |
