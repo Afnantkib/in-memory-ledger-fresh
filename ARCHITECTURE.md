@@ -13,6 +13,7 @@ This is an in-memory ledger core. It is not a bank platform.
 - Money is `BigDecimal` at the currency scale. Currency is the enum `AED` or `BHD`. Scale lives on that enum.
 - Movement directions come from `movement-codes.yml`, loaded at startup. Ledger directions drive balances. Hold balances come from hold status rows, because a declined AUTH still posts an AUTH movement.
 - One `ReentrantLock` is shared by authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Public balance reads take that same lock.
+- Callers read ledger and hold rows through `ledgerEntries()` and `holdEntries()`. Those methods return copies.
 - Check available then place hold, and check hold status then settle or release, each happen inside that lock.
 - Replay is single-threaded because event order matters. End-of-day fee and interest posting run on that same replay thread.
 - One engine runs `replay` once. A second call is rejected, so the daily report stays six days.
