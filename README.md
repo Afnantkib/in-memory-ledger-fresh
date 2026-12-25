@@ -14,7 +14,7 @@ export JAVA_HOME=/path/to/jdk-21
 mvn test
 ```
 
-The suite checks Java 21, SnakeYAML, and `Money`: `Currency` enum, AED 2 decimals, BHD 3 decimals, HALF_UP rounding, and the 3-part split.
+The suite checks Java 21, SnakeYAML, `Money`, and `movement-codes.yml`. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`.
 
 ## Documents
 
