@@ -1,0 +1,34 @@
+# Architecture
+
+This is an in-memory ledger core. It is not a bank platform.
+
+## Design
+
+- Accounts, events, ledger entries, and hold status rows live in memory.
+- Entries and hold rows are append-only. Old rows are never updated or deleted.
+- Balances are calculated from entries and holds. Nothing stores a running balance.
+- Ledger balance uses value date. Processing order uses booked day, then input order inside that day.
+- Money is `BigDecimal` at the currency scale.
+- Movement directions come from `movement-codes.yml`, loaded at startup.
+- One `ReentrantLock` is shared by authorize, settle, cancel, force release, expiry, and replay `process`.
+- Check available then place hold, and check hold status then settle or release, each happen inside that lock.
+- Replay is single-threaded because event order matters. End-of-day fee and interest posting run on that same replay thread.
+
+## Packages
+
+- `model`: Account, Money, Event, LedgerEntry, HoldRecord, MovementCode
+- `repo`: AccountRepository, LedgerRepository, HoldRepository
+- `service`: LedgerService, AuthorizationService, EndOfDayService, ReplayEngine
+- `config`: MovementCodeLoader
+- `ReplayRunner`: feeds the official event stream and prints the daily report
+
+## What this core will not do
+
+- No database, API, UI, or persistence.
+- No user login, maker-checker workflow, or audit export.
+- No force-post of an unknown settlement.
+- No automatic fee refund after a reversal.
+
+## Production gaps for a licensed bank
+
+A UAE-licensed bank would still need durable storage, idempotent client retries that return the first result, value-date cut-off controls, regulatory reporting, and operational reversal approval. Those are outside this assignment.
