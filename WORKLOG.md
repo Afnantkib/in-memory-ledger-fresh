@@ -58,3 +58,7 @@ Started `feature/ledger-core`. Kept two stored amounts: ledger and hold. Availab
 ## 2026-12-25 19:15
 
 Updated `README.md` and `ARCHITECTURE.md` so they say currency is the enum `AED` or `BHD`, with scale on the enum. `NUMBERS.md` already had that.
+
+## 2026-12-25 19:17
+
+Merged `feature/ledger-core` to main. Started `feature/authorization`. An approved hold reduces available, not ledger. Available is ledger minus hold. Auth is approved only if available stays at or above zero. Settlement releases the whole hold and posts the settled amount. Unknown settlement Auth-Z posts nothing. Hold expiry, cancel, and force release stay for a later branch. Tests: 24 run, 0 failures.
