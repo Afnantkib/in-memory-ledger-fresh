@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReviewFixesTest {
@@ -132,6 +133,20 @@ class ReviewFixesTest {
         assertEquals("200.00", engine.ledgerService().holdBalance("ACC-001", 3).toPlainString());
         assertEquals("0.00", engine.ledgerService().holdBalance("ACC-001", 4).toPlainString());
         assertEquals(HoldStatus.SETTLED, engine.latestHold("Auth-A").status());
+    }
+
+    @Test
+    void directPostAfterReplayRejectsDuplicateEventId() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.replay(ReplayEngine.officialStream());
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
+                engine.ledgerService().post(
+                        "E1", "ACC-001", MovementCode.CREDIT, Money.of(Currency.AED, "1.00"), 1, 1));
+        assertTrue(error.getMessage().contains("Duplicate event id"));
+        assertEquals("250.00", engine.ledgerService().ledgerBalance("ACC-001", 1).toPlainString());
+        assertEquals("390.93", engine.ledgerService().ledgerBalance("ACC-001", 6).toPlainString());
+        assertEquals(17, engine.ledgerService().ledgerEntries().size());
     }
 
     @Test

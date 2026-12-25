@@ -55,7 +55,7 @@ ACC-001 interest `0.93`. ACC-002 interest `0.008`. ACC-002 final `10.008`.
 
 ## Idempotency
 
-A successful event id is accepted once. If the same id comes in again, nothing new is posted and the replay records a duplicate error.
+A successful event id is accepted once. If the same id comes in again, nothing new is posted. Replay records a duplicate error. `LedgerService.post` also rejects a duplicate id, including a direct call after replay.
 
 A retry does not return the first result. It only refuses to post again.
 

@@ -37,7 +37,7 @@ A hold expires 7 days after approval. Auth-A approved on Day 2 expires on Day 9.
 
 ## Duplicate event ids
 
-The brief says a duplicate event id is rejected and posts nothing. It does not say whether a retry should return the original result. This ledger treats a retry of a successful id as an error. A failed id can be sent again.
+The brief says a duplicate event id is rejected and posts nothing. It does not say whether a retry should return the original result. This ledger treats a retry of a successful id as an error. A failed id can be sent again. The check lives in `LedgerService.post`, so a direct post cannot bypass it. Settlement and E10 may write more than one row for one id; those rows are one event, not duplicates.
 
 ## Ledger, hold, and available
 
