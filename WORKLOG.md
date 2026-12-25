@@ -122,3 +122,7 @@ Docs now say holds are reconstructed from hold status rows, not from the YAML ho
 ## 2026-12-25 20:45
 
 Auth-B is judged after E7 and before Day 5 fees. Before those fees, Day 5 ledger and available are `-155.00`, so Auth-B is already declined. After fees, Day 5 still prints `-230.00`. Passing tests: 58 run, 0 failures.
+
+## 2026-12-25 20:45
+
+The SnakeYAML comment in `pom.xml` now says the file is loaded at startup. Movement-code tests still pass.

@@ -18,7 +18,7 @@
     </properties>
 
     <dependencies>
-        <!-- SnakeYAML will load movement-codes.yml in a later commit. -->
+        <!-- SnakeYAML loads movement-codes.yml at startup. -->
         <dependency>
             <groupId>org.yaml</groupId>
             <artifactId>snakeyaml</artifactId>
