@@ -13,6 +13,7 @@ These are the numbers this ledger will use. Half of a required value is not used
 | ACC-002 opening | BHD 0.000 | Given opening balance. |
 | Overdraft fee | AED 25.00 | The brief sets 25.00. 12.50 would be a different rule. |
 | Fee frequency | Once per account per day | The brief says at most once per account per day. |
+| Fee value date | The negative day | Later decisions set this. The original statement used the assessment day. Using the assessment day would put all three fees on Day 5. |
 | BHD overdraft fee | None | No BHD fee is defined, so none is charged. |
 | Daily interest rate | 0.04% (`0.0004`) | The brief sets 0.04% per day. 0.02% would be a different rule. |
 | Interest rounding | Each day, then sum | Daily accruals are rounded first. The Day 6 credit is that sum. |
