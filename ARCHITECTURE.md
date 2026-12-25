@@ -18,6 +18,18 @@ This is an in-memory ledger core. It is not a bank platform.
 - Replay is single-threaded because event order matters. End-of-day fee and interest posting run on that same replay thread.
 - One engine runs `replay` once. A second call is rejected, so the daily report stays six days.
 
+## Enums and movement directions
+
+Currency is the enum `AED` or `BHD`. Scale lives on that enum: AED 2 decimals, BHD 3. A string would allow a typo such as `AE D`.
+
+Event types are the enum `CREDIT`, `DEBIT`, `AUTH`, `SETTLE`, `REVERSAL`, and `CREDIT_IN_THREE`. Hold status is the enum `APPROVED`, `DECLINED`, `SETTLED`, `EXPIRED`, `CANCELLED`, and `FORCE_RELEASED`.
+
+Movement names are the enum `CREDIT`, `DEBIT`, `AUTH`, `SETTLE`, `HOLD_RELEASE`, `FEE`, `INTEREST`, `REVERSAL_DR`, and `REVERSAL_CR`. The names live in code. The directions live in `movement-codes.yml`.
+
+Each YAML code has a ledger direction and a hold direction. Each direction must be `-1`, `0`, or `1`. `1` increases that balance, `-1` decreases it, and `0` leaves it unchanged. Startup stops if a code is missing, unknown, or has any other direction.
+
+Ledger balances use the YAML ledger column. Hold balances are rebuilt from hold status rows, not from the YAML hold column. A declined AUTH still posts an AUTH row with hold direction `1`, so summing the YAML hold column would count a declined authorization as a hold.
+
 ## Packages
 
 - `model`: Account, Currency, Money, Event, EventType, LedgerEntry, HoldRecord, HoldStatus, MovementCode
