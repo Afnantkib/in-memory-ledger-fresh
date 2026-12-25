@@ -150,3 +150,7 @@ Merged `feature/fee-value-date-docs` to main. Started `feature/hide-ledger-repos
 ## 2026-12-25 21:17
 
 Merged `feature/hide-ledger-repositories` to main. Started `feature/submission-docs`. WORKLOG now records the earlier merges of `feature/review-followup` and `feature/duplicate-event-id`. Architecture now lists the UAE production gaps: durable storage, retries that return the first result, value-date cut-off, AED and BHD controls, audit export, operational approval, and end-of-day reconciliation. The SnakeYAML comment in `ProjectSetupTest` now says the file is loaded at startup. Passing tests: 61 run, 0 failures. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.
+
+## 2026-12-25 21:22
+
+Merged `feature/submission-docs` to main. Started `feature/architecture-defense`. `ARCHITECTURE.md` now answers append-only at scale, value-dated entries in a UAE-licensed bank, every authorization ending other than settlement, and the cuts made to stay in scope. Passing tests: 61 run, 0 failures. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`.

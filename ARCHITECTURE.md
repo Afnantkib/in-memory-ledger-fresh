@@ -46,3 +46,56 @@ A UAE-licensed bank would still need more than this in-memory core.
 - End-of-day controls that reconcile fees and interest before the books close. This core assesses fees each evening and posts one interest credit on Day 6, with no separate control total.
 
 Those items are outside this assignment.
+
+## Append-only at scale
+
+At 100× volume, the first break is the balance read. Every `ledgerBalance` and hold read copies the full list and walks every row for that account. One lock covers those reads and every write, so more volume also queues behind that lock. Replay stays single-threaded.
+
+Unbounded state in this design:
+- ledger rows
+- hold status rows
+- accepted event ids
+- replay reports and errors
+
+The cheapest structural change that defers this is a stored running balance per account, updated when a row is appended, while the rows themselves stay append-only. Reads then stop scanning history. Indexing rows by account is the next cheap step. Archiving old days comes later.
+
+## Value-dated entries in production
+
+A value date can change a day that was already printed. E7 is booked on Day 5 and valued on Day 2, so Day 2 becomes negative after Day 2 evening. Fees and interest then follow the restated day.
+
+In a UAE-licensed bank that creates:
+- customer statements and available balances that move after the booked day
+- fee and interest restatement after a back-valued debit or reversal
+- regulatory and management reports whose as-of figures no longer match the earlier close
+- an audit need to show booked day, value date, and who allowed the back value
+
+The control to add before going live is a value-date cut-off. After a day is closed and reported, a later value date into that day needs an approved restatement. This assignment has no such cut-off. It only rejects a value date outside Day 1 to Day 6.
+
+## Authorization lifecycle
+
+Other than a matching settlement, an authorization in this model can end in four ways.
+
+- Declined. Available would go below zero. Real case: the card auth is refused. The AUTH row is posted, no hold is kept, and available does not change.
+- Expired. Seven days after approval. Real case: the merchant never captured. The hold is released. A later settlement is rejected and needs manual review.
+- Cancelled. Real case: the customer or merchant voids the auth. The hold is released once. A second cancel posts nothing.
+- Force released. Real case: operations must free the funds when the normal path cannot. An approver and a reason are required. The hold is released.
+
+An approved hold that is never settled stays `APPROVED` until one of those endings. The official 6-day replay does not expire, cancel, or force-release. Auth-B is declined. Auth-Z is an unknown settlement and posts nothing.
+
+## What was cut and why
+
+These cuts keep the assignment in scope. Each one leaves a production risk.
+
+- In-memory only. A restart loses the ledger, holds, and accepted ids.
+- No API, UI, or login. Callers can post only through this process.
+- A duplicate retry is rejected and does not return the first result. A payment retry cannot confirm the original outcome.
+- No fee refund after a reversal. Fees stay after E9. Day 6 closes at `390.93`.
+- Unknown settlement is rejected. A card network force-post is not handled.
+- Window is Day 1 to Day 6, not a UAE business calendar. Weekends, holidays, and cut-off times are not modelled.
+- One lock and single-threaded replay. Correctness is simple. Throughput stays low.
+- Balances are recalculated from rows. Correct for this size. Slow as the lists grow.
+- `BigDecimal` at currency scale, not integer minor units. Matches the brief. Storage and some bank systems still prefer minor units.
+- Hold expiry, cancel, and force release exist, but the official replay does not call them.
+- Force release asks for an approver and a reason. There is no maker-checker record.
+- Interest is one credit on Day 6. There is no daily interest posting or separate control total.
+- No BHD overdraft fee. A BHD account can close negative with no fee.
