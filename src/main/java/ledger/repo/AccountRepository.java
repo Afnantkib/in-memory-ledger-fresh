@@ -11,18 +11,18 @@ public final class AccountRepository {
 
     private final Map<String, Account> accounts = new LinkedHashMap<>();
 
-    public void append(Account account) {
+    public synchronized void append(Account account) {
         if (accounts.containsKey(account.id())) {
             throw new IllegalArgumentException("Account already exists: " + account.id());
         }
         accounts.put(account.id(), account);
     }
 
-    public Account find(String accountId) {
+    public synchronized Account find(String accountId) {
         return accounts.get(accountId);
     }
 
-    public List<Account> all() {
+    public synchronized List<Account> all() {
         return new ArrayList<>(accounts.values());
     }
 }

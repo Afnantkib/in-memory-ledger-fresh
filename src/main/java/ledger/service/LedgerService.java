@@ -14,6 +14,7 @@ import ledger.repo.LedgerRepository;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
@@ -61,17 +62,21 @@ public final class LedgerService {
     }
 
     public boolean hasSeenEvent(String eventId) {
-        return seenEventIds.contains(eventId);
+        return withLock(() -> seenEventIds.contains(eventId));
     }
 
     /**
      * A duplicate id posts nothing. The caller records the error.
      */
     public boolean rememberEvent(String eventId) {
-        return seenEventIds.add(eventId);
+        return withLock(() -> seenEventIds.add(eventId));
     }
 
     public Account requireAccount(String accountId) {
+        return withLock(() -> requireAccountUnlocked(accountId));
+    }
+
+    private Account requireAccountUnlocked(String accountId) {
         Account account = accounts.find(accountId);
         if (account == null) {
             throw new IllegalArgumentException("Unknown account: " + accountId);
@@ -80,6 +85,10 @@ public final class LedgerService {
     }
 
     public void validateAmount(Account account, Money amount) {
+        withLock(() -> validateAmountUnlocked(account, amount));
+    }
+
+    private void validateAmountUnlocked(Account account, Money amount) {
         if (account.currency() != amount.currency()) {
             throw new IllegalArgumentException("Amount currency does not match account " + account.id());
         }
@@ -95,8 +104,18 @@ public final class LedgerService {
             Money amount,
             int bookedDay,
             int valueDate) {
-        Account account = requireAccount(accountId);
-        validateAmount(account, amount);
+        return withLock(() -> postUnlocked(eventId, accountId, code, amount, bookedDay, valueDate));
+    }
+
+    private LedgerEntry postUnlocked(
+            String eventId,
+            String accountId,
+            MovementCode code,
+            Money amount,
+            int bookedDay,
+            int valueDate) {
+        Account account = requireAccountUnlocked(accountId);
+        validateAmountUnlocked(account, amount);
         LedgerEntry entry = new LedgerEntry(
                 "L-" + nextEntryNumber,
                 eventId,
@@ -114,7 +133,11 @@ public final class LedgerService {
      * Ledger balance on a day is the opening balance plus every entry whose value date is on or before that day.
      */
     public Money ledgerBalance(String accountId, int day) {
-        Account account = requireAccount(accountId);
+        return withLock(() -> ledgerBalanceUnlocked(accountId, day));
+    }
+
+    private Money ledgerBalanceUnlocked(String accountId, int day) {
+        Account account = requireAccountUnlocked(accountId);
         Money balance = account.openingBalance();
         for (LedgerEntry entry : ledger.all()) {
             if (!entry.accountId().equals(accountId)) {
@@ -134,9 +157,13 @@ public final class LedgerService {
      * A later settlement must not erase the hold from an earlier day's reconstruction.
      */
     public Money holdBalance(String accountId, int day) {
-        Account account = requireAccount(accountId);
+        return withLock(() -> holdBalanceUnlocked(accountId, day));
+    }
+
+    private Money holdBalanceUnlocked(String accountId, int day) {
+        Account account = requireAccountUnlocked(accountId);
         Money holdsTotal = Money.zero(account.currency());
-        for (HoldRecord asOf : holdStatusAsOf(day).values()) {
+        for (HoldRecord asOf : holdStatusAsOfUnlocked(day).values()) {
             if (!asOf.accountId().equals(accountId)) {
                 continue;
             }
@@ -149,6 +176,10 @@ public final class LedgerService {
     }
 
     public Map<String, HoldRecord> holdStatusAsOf(int day) {
+        return withLock(() -> holdStatusAsOfUnlocked(day));
+    }
+
+    private Map<String, HoldRecord> holdStatusAsOfUnlocked(int day) {
         Map<String, HoldRecord> latest = new LinkedHashMap<>();
         for (HoldRecord record : holds.all()) {
             if (record.day() <= day) {
@@ -159,19 +190,27 @@ public final class LedgerService {
     }
 
     public Money availableBalance(String accountId, int day) {
-        return ledgerBalance(accountId, day).subtract(holdBalance(accountId, day));
+        return withLock(() -> ledgerBalanceUnlocked(accountId, day).subtract(holdBalanceUnlocked(accountId, day)));
     }
 
     public HoldRecord latestHold(String authorizationId) {
-        return latestHoldByAuthorization().get(authorizationId);
+        return withLock(() -> latestHoldByAuthorizationUnlocked().get(authorizationId));
     }
 
     public Map<String, HoldRecord> latestHoldByAuthorization() {
+        return withLock(this::latestHoldByAuthorizationUnlocked);
+    }
+
+    private Map<String, HoldRecord> latestHoldByAuthorizationUnlocked() {
         Map<String, HoldRecord> latest = new LinkedHashMap<>();
         for (HoldRecord record : holds.all()) {
             latest.put(record.authorizationId(), record);
         }
         return latest;
+    }
+
+    public List<LedgerEntry> ledgerEntries() {
+        return withLock(ledger::all);
     }
 
     public LedgerRepository ledger() {

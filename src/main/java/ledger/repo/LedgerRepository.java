@@ -9,11 +9,11 @@ public final class LedgerRepository {
 
     private final List<LedgerEntry> entries = new ArrayList<>();
 
-    public void append(LedgerEntry entry) {
+    public synchronized void append(LedgerEntry entry) {
         entries.add(entry);
     }
 
-    public List<LedgerEntry> all() {
+    public synchronized List<LedgerEntry> all() {
         return new ArrayList<>(entries);
     }
 }
