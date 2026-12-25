@@ -1,0 +1,27 @@
+CREDIT:
+  ledger: 1
+  hold: 0
+DEBIT:
+  ledger: -1
+  hold: 0
+AUTH:
+  ledger: 0
+  hold: 1
+SETTLE:
+  ledger: -1
+  hold: 0
+HOLD_RELEASE:
+  ledger: 0
+  hold: -1
+FEE:
+  ledger: -1
+  hold: 0
+INTEREST:
+  ledger: 1
+  hold: 0
+REVERSAL_DR:
+  ledger: -1
+  hold: 0
+REVERSAL_CR:
+  ledger: 1
+  hold: 0
