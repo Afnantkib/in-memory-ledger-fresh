@@ -1,0 +1,40 @@
+# Work log
+
+Times are Dubai time (UTC+4).
+
+## 2026-12-25 18:50
+
+Started a fresh copy of the in-memory ledger in a new directory. Java 21, Maven, JUnit 5, SnakeYAML. Branch `feature/project-setup`. Setup tests passed: 2 tests, 0 failures.
+
+## 2026-12-25 18:52
+
+Wrote `NUMBERS.md` with the constants already chosen:
+- AED 2 decimals, BHD 3 decimals
+- `BigDecimal`, not `double`, and not integer minor units. BHD `10.008` is stored as `10.008`
+- HALF_UP
+- Overdraft fee AED `25.00`, once per account per day. No BHD fee
+- Interest `0.04%` per day. Round each day, then sum. One credit on Day 6
+- Window Day 1 to Day 6
+- E10 split `3.334`, `3.333`, `3.333`
+- Hold expiry 7 days after approval. Auth-A on Day 2 expires on Day 9
+- Events processed by booked day, input order kept inside a day
+
+## 2026-12-25 18:53
+
+Wrote `ARCHITECTURE.md`. The core stays in memory, append-only, with calculated balances. Replay stays single-threaded. One lock covers authorize, settle, and release. No database, API, UI, force-post, or automatic fee refund.
+
+## 2026-12-25 18:56
+
+Wrote `README.md` with Java 21 and Maven requirements, and the `mvn test` command. Replay run steps will be added when `ReplayRunner` exists.
+
+## 2026-12-25 18:56
+
+Wrote `AMBIGUITIES.md`: event order, fee look-back, interest knowledge, Auth-B, E6, hold expiry, E10 remainder, duplicate ids, and money storage.
+
+## 2026-12-25 18:56
+
+Wrote `REJECTED.md`: criteria 2, 6, 7 and 8, unknown settlement force-post, and why integer minor units were not used.
+
+## 2026-12-25 18:57
+
+Ready to commit project setup, then the documents. Setup tests still pass: 2 tests, 0 failures.
