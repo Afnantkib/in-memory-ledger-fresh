@@ -9,11 +9,11 @@ public final class HoldRepository {
 
     private final List<HoldRecord> records = new ArrayList<>();
 
-    public void append(HoldRecord record) {
+    public synchronized void append(HoldRecord record) {
         records.add(record);
     }
 
-    public List<HoldRecord> all() {
+    public synchronized List<HoldRecord> all() {
         return new ArrayList<>(records);
     }
 }

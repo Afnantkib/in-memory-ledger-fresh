@@ -21,7 +21,7 @@ Daily reports show each day as known that evening. Interest uses the value-dated
 
 ## Auth-B
 
-The brief says Auth-B is never settled in the window. It does not say whether Auth-B is approved. After E7, Day 5 available is negative, so Auth-B is declined.
+The brief says Auth-B is never settled in the window. It does not say whether Auth-B is approved. After E7, Day 5 available is negative, so Auth-B is declined. Auth-B is judged before that evening's fees. The decline does not depend on the fees.
 
 ## Unknown settlement
 
@@ -44,6 +44,8 @@ The brief says a duplicate event id is rejected and posts nothing. It does not s
 The brief talks about ledger balance, holds, and available funds. It does not say whether available is stored.
 
 This ledger stores ledger and hold. Available is calculated as ledger minus hold. An approved hold reduces available, not ledger.
+
+Hold balances are rebuilt from hold status rows. The YAML hold column is loaded and checked, but it is not used to reconstruct holds. A declined AUTH still writes an AUTH ledger row with hold direction `1`, so summing YAML hold directions would count a declined authorization as a hold.
 
 ## Money storage
 

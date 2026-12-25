@@ -55,15 +55,29 @@ class ReplayExpectedResultsTest {
     }
 
     @Test
+    void authBIsDeclinedBeforeDay5Fees() {
+        ReplayEngine engine = new ReplayEngine();
+        for (Event event : ReplayEngine.officialStream()) {
+            if (event.bookedDay() <= 5) {
+                engine.process(event);
+            }
+        }
+
+        assertEquals(HoldStatus.DECLINED, engine.latestHold("Auth-B").status());
+        assertEquals("-155.00", engine.ledgerService().ledgerBalance("ACC-001", 5).toPlainString());
+        assertEquals("-155.00", engine.ledgerService().availableBalance("ACC-001", 5).toPlainString());
+    }
+
+    @Test
     void feesAreValueDatedDays2_4_5() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());
 
         ReplayEngine.DayReport day5 = engine.reports().get(4);
-        assertEquals(3, day5.fees.size());
-        assertTrue(day5.fees.get(0).contains("Day 2"));
-        assertTrue(day5.fees.get(1).contains("Day 4"));
-        assertTrue(day5.fees.get(2).contains("Day 5"));
+        assertEquals(3, day5.fees().size());
+        assertTrue(day5.fees().get(0).contains("Day 2"));
+        assertTrue(day5.fees().get(1).contains("Day 4"));
+        assertTrue(day5.fees().get(2).contains("Day 5"));
     }
 
     @Test
@@ -105,9 +119,9 @@ class ReplayExpectedResultsTest {
     }
 
     private static String closing(ReplayEngine engine, int day, String accountId) {
-        for (ReplayEngine.AccountDay account : engine.reports().get(day - 1).accounts) {
-            if (account.accountId.equals(accountId)) {
-                return account.closingLedger.toPlainString();
+        for (ReplayEngine.AccountDay account : engine.reports().get(day - 1).accounts()) {
+            if (account.accountId().equals(accountId)) {
+                return account.closingLedger().toPlainString();
             }
         }
         throw new IllegalStateException("Missing account " + accountId);

@@ -90,3 +90,43 @@ Merged `feature/known-limitation` to main. Started `feature/docs`. README now ha
 ## 2026-12-25 19:39
 
 Merged `feature/docs` to main. Started `feature/review-fixes`. Added tests for reversing a failed E6, reversing declined Auth-B, a reversal amount mismatch, reversing E10, retrying a failed event id, a second interest post, an out-of-window event, Day 3 hold still visible after later settlement, and Day 6 fees plus interest totals `0.93` and `0.008`. Passing tests: 53 run, 0 failures. `KnownLimitationTest` still fails on purpose.
+
+## 2026-12-25 20:42
+
+Started `feature/review-followup`. Public ledger reads and writes now take the same `ReentrantLock`: post, balances, holds, seen event ids. Repositories copy under their own synchronized methods. A concurrent read during authorizations stays consistent. Passing tests: 54 run, 0 failures.
+
+## 2026-12-25 20:43
+
+`process()` now rejects a booked day outside Day 1 to Day 6 and posts nothing. Replay still records those events as errors. Direct Day 7 process leaves ACC-001 at `0.00`. Passing tests: 55 run, 0 failures.
+
+## 2026-12-25 20:43
+
+`process()` now also rejects a value date outside Day 1 to Day 6. A value date of 0 posts nothing. Hold expiry on Day 9 still posts, because that path is outside the official event window. Passing tests: 56 run, 0 failures.
+
+## 2026-12-25 20:43
+
+`reports()` and `errors()` now return copies. Day reports use getters instead of public fields. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`. Passing tests: 56 run, 0 failures.
+
+## 2026-12-25 20:44
+
+Day report getters now return copies of the fee, authorization, account, and error lists. Clearing a returned list no longer changes the engine. Fee reconstruction reads ledger entries through the locked copy. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`. Passing tests: 57 run, 0 failures. `KnownLimitationTest` still fails on purpose: 3 fees stay, Day 6 closes at `390.93`.
+
+## 2026-12-25 20:44
+
+README and architecture now say the lock covers end of day and public balance reads. Passing tests: 57 run, 0 failures.
+
+## 2026-12-25 20:44
+
+Docs now say holds are reconstructed from hold status rows, not from the YAML hold column. A declined AUTH still posts an AUTH row, so summing YAML hold directions would count it as a hold. Official Day 5 still shows Auth-B declined and holds `0.00`. Passing tests: 57 run, 0 failures.
+
+## 2026-12-25 20:45
+
+Auth-B is judged after E7 and before Day 5 fees. Before those fees, Day 5 ledger and available are `-155.00`, so Auth-B is already declined. After fees, Day 5 still prints `-230.00`. Passing tests: 58 run, 0 failures.
+
+## 2026-12-25 20:45
+
+The SnakeYAML comment in `pom.xml` now says the file is loaded at startup. Movement-code tests still pass.
+
+## 2026-12-25 20:46
+
+Replay now records a booked day before Day 1 instead of skipping it. Errors found after Day 6, such as a Day 7 event, are copied onto the Day 6 report. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`. Passing tests: 59 run, 0 failures. `KnownLimitationTest` still fails on purpose.

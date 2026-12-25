@@ -71,7 +71,7 @@ class ReviewFixesTest {
         engine.endOfDayService().capitalizeInterest("ACC-001");
         engine.endOfDayService().capitalizeInterest("ACC-002");
 
-        long interestRows = engine.ledgerService().ledger().all().stream()
+        long interestRows = engine.ledgerService().ledgerEntries().stream()
                 .filter(entry -> entry.movementCode() == MovementCode.INTEREST)
                 .count();
         assertEquals(2, interestRows);
@@ -87,7 +87,41 @@ class ReviewFixesTest {
         engine.replay(events);
 
         assertTrue(engine.errors().stream().anyMatch(error -> error.contains("outside Day 1 to Day 6")));
+        assertTrue(engine.reports().get(5).errors().stream().anyMatch(error -> error.contains("E99")));
         assertEquals("390.93", closing(engine, 6, "ACC-001"));
+    }
+
+    @Test
+    void bookedDayBeforeTheWindowIsRecorded() {
+        ReplayEngine engine = new ReplayEngine();
+        List<Event> events = new ArrayList<>(ReplayEngine.officialStream());
+        events.add(new Event("E0", 0, EventType.CREDIT, "ACC-001", Money.of(Currency.AED, "1.00"), 1, null, null));
+        engine.replay(events);
+
+        assertTrue(engine.errors().stream().anyMatch(error -> error.startsWith("E0:")));
+        assertTrue(engine.reports().get(0).errors().stream().anyMatch(error -> error.startsWith("E0:")));
+        assertEquals("250.00", closing(engine, 1, "ACC-001"));
+        assertEquals("390.93", closing(engine, 6, "ACC-001"));
+    }
+
+    @Test
+    void directProcessRejectsDayOutsideTheWindow() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.process(new Event("E99", 7, EventType.CREDIT, "ACC-001", Money.of(Currency.AED, "1.00"), 7, null, null));
+
+        assertEquals("0.00", engine.ledgerService().ledgerBalance("ACC-001", 6).toPlainString());
+        assertTrue(engine.errors().stream().anyMatch(error -> error.contains("outside Day 1 to Day 6")));
+        assertEquals(0, engine.ledgerService().ledgerEntries().size());
+    }
+
+    @Test
+    void valueDateOutsideTheWindowPostsNothing() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.process(new Event("E0", 1, EventType.CREDIT, "ACC-001", Money.of(Currency.AED, "10.00"), 0, null, null));
+
+        assertEquals("0.00", engine.ledgerService().ledgerBalance("ACC-001", 1).toPlainString());
+        assertTrue(engine.errors().stream().anyMatch(error -> error.contains("value date")));
+        assertEquals(0, engine.ledgerService().ledgerEntries().size());
     }
 
     @Test
@@ -101,26 +135,42 @@ class ReviewFixesTest {
     }
 
     @Test
+    void reportCopiesCannotChangeEngineState() {
+        ReplayEngine engine = new ReplayEngine();
+        engine.replay(ReplayEngine.officialStream());
+
+        engine.reports().get(4).fees().clear();
+        engine.reports().clear();
+        engine.errors().clear();
+
+        assertEquals(3, engine.reports().get(4).fees().size());
+        assertEquals(6, engine.reports().size());
+        assertTrue(engine.errors().stream().anyMatch(error -> error.startsWith("E6:")));
+        assertEquals("390.93", closing(engine, 6, "ACC-001"));
+        assertEquals("10.008", closing(engine, 6, "ACC-002"));
+    }
+
+    @Test
     void day6StillShowsTheThreeFees() {
         ReplayEngine engine = new ReplayEngine();
         engine.replay(ReplayEngine.officialStream());
 
-        assertEquals(3, engine.reports().get(5).feesStillPosted.size());
+        assertEquals(3, engine.reports().get(5).feesStillPosted().size());
         assertEquals("0.93", interestTotal(engine, "ACC-001"));
         assertEquals("0.008", interestTotal(engine, "ACC-002"));
     }
 
     private static String closing(ReplayEngine engine, int day, String accountId) {
-        for (ReplayEngine.AccountDay account : engine.reports().get(day - 1).accounts) {
-            if (account.accountId.equals(accountId)) {
-                return account.closingLedger.toPlainString();
+        for (ReplayEngine.AccountDay account : engine.reports().get(day - 1).accounts()) {
+            if (account.accountId().equals(accountId)) {
+                return account.closingLedger().toPlainString();
             }
         }
         throw new IllegalStateException("Missing account " + accountId);
     }
 
     private static String interestTotal(ReplayEngine engine, String accountId) {
-        return engine.ledgerService().ledger().all().stream()
+        return engine.ledgerService().ledgerEntries().stream()
                 .filter(entry -> entry.accountId().equals(accountId) && entry.movementCode() == MovementCode.INTEREST)
                 .findFirst()
                 .orElseThrow()

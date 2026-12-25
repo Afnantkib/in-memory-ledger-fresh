@@ -46,15 +46,11 @@ public final class ReplayEngine {
     }
 
     public void replay(List<Event> inputEvents) {
-        for (Event event : inputEvents) {
-            if (event.bookedDay() < EndOfDayService.FIRST_DAY || event.bookedDay() > EndOfDayService.LAST_DAY) {
-                errors.add(event.id() + ": booked day " + event.bookedDay() + " is outside Day 1 to Day 6");
-            }
-        }
         List<Event> ordered = orderByBookedDay(inputEvents);
         int index = 0;
         for (int day = EndOfDayService.FIRST_DAY; day <= EndOfDayService.LAST_DAY; day++) {
             while (index < ordered.size() && ordered.get(index).bookedDay() < day) {
+                process(ordered.get(index));
                 index++;
             }
             while (index < ordered.size() && ordered.get(index).bookedDay() == day) {
@@ -70,6 +66,15 @@ public final class ReplayEngine {
             }
             reports.add(snapshot(day));
         }
+        while (index < ordered.size()) {
+            process(ordered.get(index));
+            index++;
+        }
+        if (!reports.isEmpty()) {
+            DayReport last = reports.get(reports.size() - 1);
+            last.errors.clear();
+            last.errors.addAll(errors);
+        }
     }
 
     public void process(Event event) {
@@ -79,6 +84,14 @@ public final class ReplayEngine {
     private void processUnlocked(Event event) {
         if (ledgerService.hasSeenEvent(event.id())) {
             errors.add(event.id() + ": duplicate event id, nothing posted");
+            return;
+        }
+        if (event.bookedDay() < EndOfDayService.FIRST_DAY || event.bookedDay() > EndOfDayService.LAST_DAY) {
+            errors.add(event.id() + ": booked day " + event.bookedDay() + " is outside Day 1 to Day 6");
+            return;
+        }
+        if (event.valueDate() < EndOfDayService.FIRST_DAY || event.valueDate() > EndOfDayService.LAST_DAY) {
+            errors.add(event.id() + ": value date " + event.valueDate() + " is outside Day 1 to Day 6");
             return;
         }
         try {
@@ -96,11 +109,11 @@ public final class ReplayEngine {
     }
 
     public List<DayReport> reports() {
-        return reports;
+        return new ArrayList<>(reports);
     }
 
     public List<String> errors() {
-        return errors;
+        return new ArrayList<>(errors);
     }
 
     public LedgerService ledgerService() {
@@ -212,28 +225,68 @@ public final class ReplayEngine {
     }
 
     public static final class DayReport {
-        public final int day;
-        public final List<AccountDay> accounts = new ArrayList<>();
-        public final List<String> fees = new ArrayList<>();
-        public final List<String> feesStillPosted = new ArrayList<>();
-        public final List<String> authorizations = new ArrayList<>();
-        public final List<String> errors = new ArrayList<>();
+        private final int day;
+        private final List<AccountDay> accounts = new ArrayList<>();
+        private final List<String> fees = new ArrayList<>();
+        private final List<String> feesStillPosted = new ArrayList<>();
+        private final List<String> authorizations = new ArrayList<>();
+        private final List<String> errors = new ArrayList<>();
 
         public DayReport(int day) {
             this.day = day;
         }
+
+        public int day() {
+            return day;
+        }
+
+        public List<AccountDay> accounts() {
+            return new ArrayList<>(accounts);
+        }
+
+        public List<String> fees() {
+            return new ArrayList<>(fees);
+        }
+
+        public List<String> feesStillPosted() {
+            return new ArrayList<>(feesStillPosted);
+        }
+
+        public List<String> authorizations() {
+            return new ArrayList<>(authorizations);
+        }
+
+        public List<String> errors() {
+            return new ArrayList<>(errors);
+        }
     }
 
     public static final class AccountDay {
-        public String accountId;
-        public Money closingLedger;
-        public Money holds;
-        public Money available;
+        private String accountId;
+        private Money closingLedger;
+        private Money holds;
+        private Money available;
+
+        public String accountId() {
+            return accountId;
+        }
+
+        public Money closingLedger() {
+            return closingLedger;
+        }
+
+        public Money holds() {
+            return holds;
+        }
+
+        public Money available() {
+            return available;
+        }
     }
 
     private List<String> feesStillPosted(int day) {
         List<String> posted = new ArrayList<>();
-        for (var entry : ledger.all()) {
+        for (var entry : ledgerService.ledgerEntries()) {
             if (entry.movementCode() == MovementCode.FEE && entry.valueDate() <= day) {
                 posted.add(entry.accountId() + " fee " + entry.amount().toPlainString()
                         + " value date Day " + entry.valueDate());

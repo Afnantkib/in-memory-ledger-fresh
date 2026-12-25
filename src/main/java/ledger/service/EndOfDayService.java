@@ -91,7 +91,7 @@ public final class EndOfDayService {
     }
 
     private boolean interestAlreadyPosted(String accountId) {
-        for (LedgerEntry entry : ledgerService.ledger().all()) {
+        for (LedgerEntry entry : ledgerService.ledgerEntries()) {
             if (entry.accountId().equals(accountId) && entry.movementCode() == MovementCode.INTEREST) {
                 return true;
             }
@@ -100,7 +100,7 @@ public final class EndOfDayService {
     }
 
     public boolean feeAlreadyCharged(String accountId, int day) {
-        for (LedgerEntry entry : ledgerService.ledger().all()) {
+        for (LedgerEntry entry : ledgerService.ledgerEntries()) {
             if (entry.accountId().equals(accountId)
                     && entry.movementCode() == MovementCode.FEE
                     && entry.valueDate() == day) {
