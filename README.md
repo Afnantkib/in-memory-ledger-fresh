@@ -14,7 +14,7 @@ export JAVA_HOME=/path/to/jdk-21
 mvn test
 ```
 
-The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, the append-only ledger, authorizations, end of day, the official replay, hold lifecycle, and thread safety. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing. An approved hold reduces available, not ledger. Settlement releases the whole hold. An unknown settlement posts nothing. AED overdraft fees look back to Day 1. There is no BHD fee. Interest is rounded each day, then summed.
+The suite checks Java 21, SnakeYAML, `Money`, `movement-codes.yml`, the append-only ledger, authorizations, end of day, the official replay, hold lifecycle, thread safety, and review cases. Currency is the enum `AED` or `BHD`. Scale lives on that enum. Startup stops if a movement code is missing, unknown, or has a direction other than `-1`, `0`, or `1`. Ledger entries are never updated. Balances use value date. A duplicate event id posts nothing. An approved hold reduces available, not ledger. Settlement releases the whole hold. An unknown settlement posts nothing. AED overdraft fees look back to Day 1. There is no BHD fee. Interest is rounded each day, then summed.
 
 `KnownLimitationTest` is supposed to fail. After E9, it expects the three fees caused by E7 to be refunded. This ledger has no refund rule, so the fees stay. Every other test should pass. To run only the passing tests:
 
