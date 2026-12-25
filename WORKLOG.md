@@ -70,3 +70,7 @@ Merged `feature/authorization` to main. Started `feature/end-of-day`. AED overdr
 ## 2026-12-25 19:21
 
 Merged `feature/end-of-day` to main. Started `feature/replay`. Events run by booked day, input order kept inside a day. E10 runs on Day 5, before E9. After each day, fees are assessed. Interest is posted at the end of Day 6. Official replay: ACC-001 closings `250.00`, `250.00`, `650.00`, `465.00`, `-230.00`, `390.93`. Day 2 at end of Day 5 before fees is `-370.00`. Three fees value-dated Days 2, 4, and 5. Auth-A settled, Auth-Z rejected, Auth-B declined. ACC-002 final `10.008`. A failed event id can be retried. A reversal of rejected E6 posts nothing. Tests: 36 run, 0 failures.
+
+## 2026-12-25 19:24
+
+Merged `feature/replay` to main. Started `feature/hold-lifecycle`. A hold expires 7 days after approval. Auth-A on Day 2 expires on Day 9. Settlement after expiry needs manual review. Cancel releases once; a repeat posts nothing. Force release needs an approver and a reason. The official 6-day replay does not expire, cancel, or force-release. Tests: 41 run, 0 failures.
