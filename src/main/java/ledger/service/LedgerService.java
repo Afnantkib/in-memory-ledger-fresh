@@ -3,13 +3,17 @@ package ledger.service;
 import ledger.config.MovementCodeLoader;
 import ledger.config.MovementDirections;
 import ledger.model.Account;
+import ledger.model.HoldRecord;
+import ledger.model.HoldStatus;
 import ledger.model.LedgerEntry;
 import ledger.model.Money;
 import ledger.model.MovementCode;
 import ledger.repo.AccountRepository;
+import ledger.repo.HoldRepository;
 import ledger.repo.LedgerRepository;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -17,13 +21,19 @@ public final class LedgerService {
 
     private final AccountRepository accounts;
     private final LedgerRepository ledger;
+    private final HoldRepository holds;
     private final Map<MovementCode, MovementDirections> directions;
     private final Set<String> seenEventIds = new HashSet<>();
     private int nextEntryNumber = 1;
 
     public LedgerService(AccountRepository accounts, LedgerRepository ledger) {
+        this(accounts, ledger, new HoldRepository());
+    }
+
+    public LedgerService(AccountRepository accounts, LedgerRepository ledger, HoldRepository holds) {
         this.accounts = accounts;
         this.ledger = ledger;
+        this.holds = holds;
         this.directions = MovementCodeLoader.loadFromClasspath();
     }
 
@@ -96,8 +106,57 @@ public final class LedgerService {
         return balance;
     }
 
+    /**
+     * Active holds on a day are authorizations whose latest status on or before that day is APPROVED.
+     * A later settlement must not erase the hold from an earlier day's reconstruction.
+     */
+    public Money holdBalance(String accountId, int day) {
+        Account account = requireAccount(accountId);
+        Money holdsTotal = Money.zero(account.currency());
+        for (HoldRecord asOf : holdStatusAsOf(day).values()) {
+            if (!asOf.accountId().equals(accountId)) {
+                continue;
+            }
+            if (asOf.status() != HoldStatus.APPROVED) {
+                continue;
+            }
+            holdsTotal = holdsTotal.add(asOf.amount());
+        }
+        return holdsTotal;
+    }
+
+    public Map<String, HoldRecord> holdStatusAsOf(int day) {
+        Map<String, HoldRecord> latest = new LinkedHashMap<>();
+        for (HoldRecord record : holds.all()) {
+            if (record.day() <= day) {
+                latest.put(record.authorizationId(), record);
+            }
+        }
+        return latest;
+    }
+
+    public Money availableBalance(String accountId, int day) {
+        return ledgerBalance(accountId, day).subtract(holdBalance(accountId, day));
+    }
+
+    public HoldRecord latestHold(String authorizationId) {
+        return latestHoldByAuthorization().get(authorizationId);
+    }
+
+    public Map<String, HoldRecord> latestHoldByAuthorization() {
+        Map<String, HoldRecord> latest = new LinkedHashMap<>();
+        for (HoldRecord record : holds.all()) {
+            latest.put(record.authorizationId(), record);
+        }
+        return latest;
+    }
+
     public LedgerRepository ledger() {
         return ledger;
+    }
+
+    public HoldRepository holds() {
+        return holds;
     }
 
     public Map<MovementCode, MovementDirections> directions() {
