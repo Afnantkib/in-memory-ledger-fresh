@@ -39,7 +39,7 @@ The report prints, for each day, closing ledger, holds, available, fees assessed
 - E10 is booked on Day 5, so it runs before E9 on Day 6.
 - After each day's events, overdraft fees are assessed. Interest is posted at the end of Day 6.
 - Hold expiry, cancel, and force release are available, but the official 6-day replay does not call them.
-- One lock covers authorize, settle, cancel, force release, expiry, and replay `process`. Replay itself stays single-threaded.
+- One lock covers authorize, settle, cancel, force release, expiry, end of day, and replay `process`. Public balance reads take that same lock. Replay itself stays single-threaded.
 - Balances are calculated from entries. Nothing stores a running balance.
 - Ledger and hold are stored. Available is ledger minus hold.
 

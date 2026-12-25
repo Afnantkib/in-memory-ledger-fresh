@@ -110,3 +110,7 @@ Started `feature/review-followup`. Public ledger reads and writes now take the s
 ## 2026-12-25 20:44
 
 Day report getters now return copies of the fee, authorization, account, and error lists. Clearing a returned list no longer changes the engine. Fee reconstruction reads ledger entries through the locked copy. Official replay still prints ACC-001 `390.93` and ACC-002 `10.008`. Passing tests: 57 run, 0 failures. `KnownLimitationTest` still fails on purpose: 3 fees stay, Day 6 closes at `390.93`.
+
+## 2026-12-25 20:44
+
+README and architecture now say the lock covers end of day and public balance reads. Passing tests: 57 run, 0 failures.
